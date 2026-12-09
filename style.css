@@ -67,16 +67,12 @@ i.livre{background:var(--cor);border-color:var(--cor)}
   box-shadow:inset 0 -3px 6px #5a2c0088,inset 0 2px 4px #fff6,0 3px 7px #0009;
   animation:gota 4s ease-in-out infinite}
 .bola::before{content:"";position:absolute;top:10%;left:18%;width:30%;height:20%;border-radius:50%;background:#fffc;transform:rotate(-35deg);filter:blur(.5px)}
-.bola::after{content:"";position:absolute;inset:-50%;background:linear-gradient(115deg,transparent 42%,#fff8 50%,transparent 58%);transform:translateX(-70%);animation:brilho 5s ease-in-out infinite;pointer-events:none}
 .bola:nth-child(3n){animation-delay:-1.3s}.bola:nth-child(3n+1){animation-delay:-2.6s}
-.bola:nth-child(4n)::after{animation-delay:1.2s}.bola:nth-child(4n+1)::after{animation-delay:2.4s}.bola:nth-child(7n)::after{animation-delay:3.6s}
 .bola:hover:not(:disabled){background:radial-gradient(circle at 50% 85%,#fff0b8,#ffc04a 55%,#a85c10);color:#2a1704}
 .bola:active:not(:disabled){transform:scale(.9)}
 .bola.reservado,.bola.pago{animation:none;text-shadow:none;color:#fff}
 .bola.reservado{background:radial-gradient(circle at 50% 85%,#8d7f75,#5b504a);color:#e6dcd2}
 .bola.pago{background:radial-gradient(circle at 50% 85%,#55c995,#2f9467 55%,#155238)}
-.bola.reservado::after,.bola.pago::after{display:none}
-@keyframes gota{0%,100%{border-radius:50%}25%{border-radius:46% 54% 52% 48%/52% 47% 53% 48%}50%{border-radius:52% 48% 46% 54%/46% 52% 48% 54%}75%{border-radius:49% 51% 54% 46%/53% 50% 50% 47%}}
-@keyframes brilho{0%,55%{transform:translateX(-70%)}85%,100%{transform:translateX(70%)}}
-@media (prefers-reduced-motion:reduce){.bola,.bola::after{animation:none}}
+@keyframes gota{0%,100%{transform:scale(1)}50%{transform:scale(1.05,.95)}}
+@media (prefers-reduced-motion:reduce){.bola{animation:none}}
 .foto{background:transparent}
