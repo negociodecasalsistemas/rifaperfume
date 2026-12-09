@@ -63,30 +63,44 @@ export function imagemRelatorio({ titulo, linhas, resumo }) {
   return png(c);
 }
 
+// bolinha: branca quando livre, âmbar com líquido e brilho quando confirmada
+function bolinha(g, x, y, r, cheia) {
+  const cor = g.createRadialGradient(x, y + r * 0.7, 0, x, y + r * 0.7, r * 1.8);
+  (cheia ? [[0, "#ffd873"], [0.5, "#e59a22"], [1, "#8a4a0c"]] : [[0, "#ffffff"], [0.6, "#fbf7f0"], [1, "#ddd3c4"]])
+    .forEach(([p, v]) => cor.addColorStop(p, v));
+  g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fillStyle = cor; g.fill();
+  g.beginPath(); g.ellipse(x - r * 0.36, y - r * 0.55, r * 0.28, r * 0.16, -0.6, 0, Math.PI * 2);
+  g.fillStyle = cheia ? "rgba(255,255,255,.75)" : "#fff"; g.fill();
+}
+
 export function imagemRifa({ titulo, preco, status, foto, link, sorteio }) {
   const [c, g] = tela();
-  let x0 = L / 2, alinhar = "center", max = 1000;
+  const serifa = (t, x, y, tam, cor, alinhar, max) => {
+    g.font = `400 ${tam}px Georgia, "Times New Roman", serif`;
+    g.fillStyle = cor; g.textAlign = alinhar; g.fillText(t, x, y, max);
+  };
+  let x0 = L / 2, alinhar = "center", max = 900;
   if (foto) {
-    const h = 270, w = h * foto.naturalWidth / foto.naturalHeight;
-    g.drawImage(foto, 30, 24, w, h);
-    x0 = 30 + w + 36; alinhar = "left"; max = L - x0 - 30;
+    const h = 210, w = h * foto.naturalWidth / foto.naturalHeight;
+    g.drawImage(foto, 110, 30, w, h);
+    x0 = 110 + w + 40; alinhar = "left"; max = 970 - x0;
   }
-  texto(g, titulo, x0, 70, 62, COR.txt, alinhar, 800, max);
-  if (preco) texto(g, preco + " por número", x0, 146, 48, COR.roxo, alinhar, 800, max);
-  texto(g, "Sorteio: " + sorteio, x0, 208, 36, COR.txt, alinhar, 700, max);
-  [["Livre", "#f0a929"], ["Reservado", COR.pago]].forEach(([t, cor], i) => {
-    const x = (foto ? x0 : 350) + i * 190;
-    g.beginPath(); g.arc(x + 13, 264, 13, 0, Math.PI * 2); g.fillStyle = cor; g.fill();
-    texto(g, t, x + 36, 265, 28, COR.cinza);
+  serifa(titulo, x0, 70, 58, COR.txt, alinhar, max);
+  serifa(preco ? preco + " por número" : "", x0, 134, 38, COR.roxo, alinhar, max);
+  texto(g, "Sorteio: " + sorteio, x0, 182, 28, COR.txt, alinhar, 400, max);
+  [["Livre", false], ["Reservado", true]].forEach(([t, cheia], i) => {
+    const x = (foto ? x0 : 390) + i * 160;
+    bolinha(g, x + 13, 224, 13, cheia);
+    texto(g, t, x + 36, 225, 22, COR.cinza);
   });
   for (let i = 0; i < 100; i++) {
-    const n = String(i).padStart(2, "0"), s = status(n);
-    const x = 33 + (i % 10) * 102, y = 316 + Math.floor(i / 10) * 68;
-    caixa(g, x, y, 96, 62, s === "pago" ? COR.pago : s ? COR.res : "#f0a929", 18);
-    texto(g, n, x + 48, y + 33, 40, s ? "#fff" : "#1c0f02", "center", 800);
+    const n = String(i).padStart(2, "0"), cheia = status(n) === "pago";
+    const x = 135 + (i % 10) * 90, y = 300 + Math.floor(i / 10) * 74;
+    bolinha(g, x, y, 34, cheia);
+    texto(g, n, x, y + 3, 29, "#2a1704", "center", 700);
   }
-  if (link) texto(g, "Escolha o seu: " + link.replace("https://", "").replace(/\/$/, ""), L / 2, 1022, 32, COR.roxo, "center", 700, 1020);
-  texto(g, "Atualizada em " + agora(), L / 2, 1060, 20, COR.cinza, "center");
+  if (link) texto(g, "Escolha o seu: " + link.replace("https://", "").replace(/\/$/, ""), L / 2, 1028, 26, COR.roxo, "center", 600, 1020);
+  texto(g, "Atualizada em " + agora(), L / 2, 1061, 18, COR.cinza, "center");
   return png(c);
 }
 
