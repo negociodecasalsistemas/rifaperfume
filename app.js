@@ -12,7 +12,8 @@ const auth = getAuth(app);
 const $ = (s) => document.querySelector(s);
 const pad = (n) => String(n).padStart(2, "0");
 
-let sorteio = null, numeros = {}, pedidos = {}, escolhido = null, admin = false, pararPedidos = null;
+const selecionados = new Set(), manuais = new Set();
+let mini = null, sorteio = null, numeros = {}, pedidos = {}, escolhidos = [], admin = false, pararPedidos = null;
 
 const params = new URLSearchParams(location.search);
 let confirmar = params.has("confirmar")
@@ -22,10 +23,8 @@ document.title = RIFA.titulo;
 $("#titulo").textContent = RIFA.titulo;
 $("#descricao").textContent = RIFA.descricao;
 if (RIFA.preco) {
-  $("#preco").textContent = RIFA.preco + " por número";
+  $("#preco").textContent = RIFA.preco;
   $("#preco").hidden = false;
-  $("#valor").textContent = ` (${RIFA.preco})`;
-  document.querySelector(".valor-destaque").textContent = "Valor: " + RIFA.preco;
 }
 $("#data").textContent = RIFA.sorteio;
 $("#chave").textContent = RIFA.pix;
@@ -34,6 +33,11 @@ $("#foto").onload = () => ($("#foto").hidden = false);
 $("#foto").src = $("#capa").src = FOTO;
 
 const aviso = (t) => { $("#aviso").textContent = t; $("#aviso").hidden = !t; };
+
+const plural = (q) => `${q} ${q === 1 ? "número" : "números"}`;
+const preco = Number(String(RIFA.preco).replace(/[^\d,]/g, "").replace(",", ".")) || 0;
+const reais = (q) => preco ? (q * preco).toLocaleString("pt-BR", { style: "currency", currency: "BRL" }) : "—";
+const fone = (t) => t.replace(/^(\d{2})(\d{4,5})(\d{4})$/, "($1) $2-$3");
 
 // só fica marcado depois que o organizador confirma
 const reservado = (n) => numeros["n" + n]?.status === "pago";
@@ -44,7 +48,7 @@ const bolas = Array.from({ length: 100 }, (_, i) => {
   b.className = "bola";
   b.textContent = pad(i);
   b.disabled = true;
-  b.onclick = () => abrir(pad(i));
+  b.onclick = () => alternar(selecionados, pad(i), atualizarSelecao);
   $("#grade").append(b);
   return b;
 });
@@ -57,22 +61,43 @@ onValue(ref(db, "numeros"), (snap) => {
     b.className = "bola " + (r ? "reservado" : "");
     b.disabled = r;
     b.title = r ? "reservado" : "livre";
+    if (r) selecionados.delete(pad(i));
   });
+  atualizarSelecao();
   if (!carregou && !confirmar) aviso("");
   carregou = true;
   desenharPainel();
 }, (e) => { console.error(e); aviso(""); });
 
 // ---------- Reserva ----------
-function abrir(n) {
-  escolhido = n;
-  document.querySelectorAll(".num").forEach((e) => (e.textContent = n));
+const novoToken = () => Array.from(crypto.getRandomValues(new Uint8Array(16)), (x) => x.toString(16).padStart(2, "0")).join("");
+
+function alternar(conjunto, n, depois) {
+  conjunto.has(n) ? conjunto.delete(n) : conjunto.add(n);
+  depois();
+}
+
+function atualizarSelecao() {
+  bolas.forEach((b, i) => b.classList.toggle("marcado", selecionados.has(pad(i))));
+  const q = selecionados.size;
+  $("#continuar").hidden = !q || !$("#painel").hidden;
+  $("#divulgar").style.visibility = q ? "hidden" : ""; // o botão flutuante ocupa esse lugar
+  $("#continuar").textContent = `Continuar · ${plural(q)} · ${reais(q)} →`;
+}
+
+function abrir() {
+  escolhidos = [...selecionados].sort();
+  document.querySelectorAll(".num").forEach((e) => (e.textContent = escolhidos.join(", ")));
+  const total = `Total: ${reais(escolhidos.length)}`;
+  document.querySelector(".valor-destaque").textContent = total;
+  $("#valor").textContent = ` (${reais(escolhidos.length)})`;
   $("#form").hidden = false;
   $("#sucesso").hidden = true;
   $("#erro").textContent = "";
   $("#copiar").textContent = "Copiar chave Pix";
   $("#modal").showModal();
 }
+$("#continuar").onclick = abrir;
 document.querySelectorAll(".fechar").forEach((b) => (b.onclick = () => $("#modal").close()));
 
 $("#form").onsubmit = async (e) => {
@@ -83,27 +108,27 @@ $("#form").onsubmit = async (e) => {
   if (telefone.length < 10 || telefone.length > 11)
     return ($("#erro").textContent = "Digite o telefone com DDD.");
 
-  const n = escolhido, ts = Date.now();
-  const token = Array.from(crypto.getRandomValues(new Uint8Array(16)), (x) => x.toString(16).padStart(2, "0")).join("");
+  const nums = escolhidos, ts = Date.now(), token = novoToken();
   $("#reservar").disabled = true;
   try {
-    // o pedido não marca o número; quem marca é o organizador
-    await update(ref(db), { [`pedidos/${token}`]: { n, nome, telefone, token, ts } });
-    const link = `${location.origin}${location.pathname}?confirmar=${n}&c=${token}`;
+    // um registro por número; o pedido não marca nada até o organizador confirmar
+    await update(ref(db), Object.fromEntries(nums.map((n) =>
+      [`pedidos/${token}_${n}`, { n, nome, telefone, token, ts }])));
+    const link = `${location.origin}${location.pathname}?confirmar=${nums.join("-")}&c=${token}`;
     const linha = "━━━━━━━━━━━━━━";
     const msg = [
       `🎟️ *${RIFA.titulo.toUpperCase()}*`,
       linha,
-      `🔢 *Número:* ${n}`,
+      `🔢 *Números (${nums.length}):* ${nums.join(", ")}`,
       `👤 *Nome:* ${nome}`,
       `📱 *Telefone:* ${fone(telefone)}`,
-      `💰 *Valor:* ${RIFA.preco}`,
+      `💰 *Valor total:* ${reais(nums.length)}`,
       `📅 *Sorteio:* ${RIFA.sorteio}`,
       linha,
       `💳 *Chave Pix:* ${RIFA.pix}`,
       `📎 _Envie o comprovante nesta conversa._`,
       ``,
-      `⚠️ Após a confirmação do Pix, mediante o comprovante, seu número será marcado.`,
+      `⚠️ Após a confirmação do Pix, mediante o comprovante, seu(s) número(s) será(ão) marcado(s).`,
       linha,
       `🔒 *Confirmação (somente organizador):*`,
       link
@@ -112,10 +137,13 @@ $("#form").onsubmit = async (e) => {
     $("#form").hidden = true;
     $("#sucesso").hidden = false;
     $("#form").reset();
+    selecionados.clear();
+    atualizarSelecao();
   } catch (err) {
     console.error(err);
-    $("#erro").textContent = reservado(n)
-      ? "Esse número acabou de ser reservado. Escolha outro."
+    const ocupados = nums.filter(reservado);
+    $("#erro").textContent = ocupados.length
+      ? `Acabou de ser reservado: ${ocupados.join(", ")}. Feche e escolha outro.`
       : "Não foi possível enviar. Tente novamente.";
   } finally {
     $("#reservar").disabled = false;
@@ -132,9 +160,6 @@ $("#copiar").onclick = async () => {
 };
 
 // ---------- Painel ----------
-const preco = Number(String(RIFA.preco).replace(/[^\d,]/g, "").replace(",", ".")) || 0;
-const reais = (q) => preco ? (q * preco).toLocaleString("pt-BR", { style: "currency", currency: "BRL" }) : "—";
-const fone = (t) => t.replace(/^(\d{2})(\d{4,5})(\d{4})$/, "($1) $2-$3");
 
 const el = (tag, classe, t) => {
   const e = document.createElement(tag);
@@ -152,6 +177,7 @@ $("#sair").onclick = () => signOut(auth).then(() => location.reload());
 function verPainel(abrir) {
   $("#painel").hidden = !abrir;
   ["#grade", "header", ".legenda", "#acoes"].forEach((s) => ($(s).hidden = abrir));
+  atualizarSelecao();
   if (abrir) { aviso(""); desenharPainel(); }
 }
 $("#abrirPainel").onclick = () => verPainel(true);
@@ -180,7 +206,7 @@ if (confirmar) {
 async function marcar(id, p) {
   const atual = (await get(ref(db, "numeros/n" + p.n))).val();
   if (atual?.status === "pago" && atual.pedido !== id) {
-    aviso(`O número ${p.n} já está reservado para outra pessoa. Combine outro número ou devolva o Pix de ${p.nome}.`);
+    aviso(`O número ${p.n} já está reservado para outra pessoa.`);
     return false;
   }
   await update(ref(db, "numeros/n" + p.n), { status: "pago", ts: Date.now(), pedido: id });
@@ -188,12 +214,20 @@ async function marcar(id, p) {
 }
 
 async function confirmarPeloLink() {
-  const { n, token } = confirmar;
+  if (confirmar.n === "painel") return aviso(""); // acesso direto ao painel
+  const { token } = confirmar;
   try {
-    if (!/^\d{2}$/.test(n) || !/^[0-9a-f]{32}$/.test(token)) return aviso("Link inválido.");
-    const p = (await get(ref(db, "pedidos/" + token))).val();
-    if (!p || p.n !== n) return aviso(`Esse pedido do número ${n} não existe mais.`);
-    if (await marcar(token, p)) aviso(`✅ Número ${n} reservado para ${p.nome}!`);
+    if (!/^[0-9a-f]{32}$/.test(token)) return aviso("Link inválido.");
+    const todos = (await get(ref(db, "pedidos"))).val() || {};
+    const meus = Object.entries(todos).filter(([, p]) => p.token === token && p.n);
+    if (!meus.length) return aviso("Esse pedido não existe mais.");
+    const ok = [], ocupados = [];
+    for (const [id, p] of meus) ((await marcar(id, p)) ? ok : ocupados).push(p.n);
+    const nome = meus[0][1].nome;
+    aviso([
+      ok.length ? `✅ Reservado para ${nome}: ${ok.sort().join(", ")}.` : "",
+      ocupados.length ? `⚠️ Já ocupado por outra pessoa: ${ocupados.sort().join(", ")}. Combine outro número ou devolva o Pix.` : ""
+    ].join(" ").trim());
   } catch (e) {
     console.error(e);
     aviso("Erro ao confirmar. Recarregue a página e tente de novo.");
@@ -217,6 +251,7 @@ function dados() {
 function desenharPainel() {
   if (!admin) return;
   sorteio?.atualizar();
+  desenharMarcar();
   const { linhas, resumo } = dados();
   $("#resumo").replaceChildren(...resumo.map(([r, v]) => {
     const d = el("div", "cartao");
@@ -301,13 +336,56 @@ sorteio = criarSorteio({
     }), "vencedor.png", `Parabéns, ${nome}! Número ${numero} sorteado. Obrigado por participar!`);
   }
 });
-function trocarAba(sortear) {
-  $("#telaSorteio").hidden = !sortear;
-  $("#telaLista").hidden = sortear;
-  $("#abaSorteio").classList.toggle("ativa", sortear);
-  $("#abaLista").classList.toggle("ativa", !sortear);
-  if (sortear) sorteio.atualizar();
+function trocarAba(aba) {
+  for (const [nome, id] of [["Lista", "#telaLista"], ["Marcar", "#telaMarcar"], ["Sorteio", "#telaSorteio"]]) {
+    $(id).hidden = nome !== aba;
+    $("#aba" + nome).classList.toggle("ativa", nome === aba);
+  }
+  if (aba === "Sorteio") sorteio.atualizar();
 }
-$("#abaLista").onclick = () => trocarAba(false);
-$("#abaSorteio").onclick = () => trocarAba(true);
+for (const nome of ["Lista", "Marcar", "Sorteio"]) $("#aba" + nome).onclick = () => trocarAba(nome);
+
+// ---------- Marcação manual ----------
+mini = Array.from({ length: 100 }, (_, i) => {
+  const b = el("button", "", pad(i));
+  b.type = "button";
+  b.onclick = () => alternar(manuais, pad(i), desenharMarcar);
+  $("#mGrade").append(b);
+  return b;
+});
+function desenharMarcar() {
+  if (!mini) return;
+  mini.forEach((b, i) => {
+    const n = pad(i);
+    if (reservado(n)) manuais.delete(n);
+    b.disabled = reservado(n);
+    b.className = manuais.has(n) ? "marcado" : "";
+  });
+  const q = manuais.size;
+  $("#mSalvar").disabled = !q;
+  $("#mSalvar").textContent = q ? `Reservar ${plural(q)} · ${reais(q)}` : "Escolha os números";
+}
+$("#telaMarcar").onsubmit = async (e) => {
+  e.preventDefault();
+  const nome = $("#mNome").value.trim(), telefone = $("#mTel").value.replace(/\D/g, "");
+  if (nome.length < 2 || telefone.length < 10 || telefone.length > 11)
+    return ($("#mErro").textContent = "Preencha o nome e o telefone com DDD.");
+  const nums = [...manuais].sort(), ts = Date.now(), token = novoToken(), dadosNovos = {};
+  for (const n of nums) {
+    dadosNovos[`pedidos/${token}_${n}`] = { n, nome, telefone, token, ts };
+    dadosNovos[`numeros/n${n}`] = { status: "pago", ts, pedido: `${token}_${n}` };
+  }
+  $("#mErro").textContent = "";
+  try {
+    await update(ref(db), dadosNovos);
+    manuais.clear();
+    $("#telaMarcar").reset();
+    desenharMarcar();
+    alert(`Reservado para ${nome}: ${nums.join(", ")}`);
+  } catch (err) {
+    console.error(err);
+    $("#mErro").textContent = "Não foi possível salvar.";
+  }
+};
+desenharMarcar();
 if (admin) sorteio.atualizar();

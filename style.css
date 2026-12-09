@@ -100,3 +100,14 @@ header .regra{margin:4px 3px 0;font-size:.85rem}
 .bola.reservado{background:radial-gradient(circle at 50% 85%,#55c995,#2f9467 55%,#155238);color:#fff}
 i.reservado{background:var(--pago)}
 .selo.pendente{background:var(--res)}
+
+/* preço discreto e elegante */
+header .preco{display:block;margin:2px 0 0;padding:0;background:none;color:var(--cor);font-size:1.7rem;font-weight:300;letter-spacing:.04em}
+/* seleção de vários números */
+.bola.marcado{background:#fff7e0;color:#2a1704;box-shadow:0 0 0 3px #fff,0 0 12px #ffd873;animation:none}
+.flutuante{position:fixed;z-index:5;left:50%;transform:translateX(-50%);bottom:calc(8px + env(safe-area-inset-bottom));width:min(calc(100% - 16px),420px);padding:14px;border:0;border-radius:30px;background:linear-gradient(135deg,#fff0bd,#e8a32f);color:#241a0e;font-weight:800;font-size:1rem;box-shadow:0 6px 24px #000c;cursor:pointer}
+#telaMarcar{text-align:left}
+.mini{display:grid;grid-template-columns:repeat(10,1fr);gap:4px}
+.mini button{aspect-ratio:1;padding:0;border-radius:50%;border:1px solid #e8b24a88;background:transparent;color:var(--txt);font-size:.75rem}
+.mini button.marcado{background:var(--cor);color:#241a0e;font-weight:800}
+.mini button:disabled{background:var(--pago);border-color:var(--pago);opacity:.55}

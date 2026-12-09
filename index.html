@@ -25,6 +25,8 @@
 
   <button id="divulgar" class="btn" hidden>Compartilhar rifa</button>
 
+  <button type="button" id="continuar" class="flutuante" hidden></button>
+
   <div id="acoes" hidden>
     <button id="login" class="btn">Entrar com Google</button>
     <button id="abrirPainel" class="btn" hidden>Área do organizador</button>
@@ -35,6 +37,7 @@
     <h2>Área do organizador</h2>
     <nav class="abas">
       <button type="button" id="abaLista" class="ativa">Participantes</button>
+      <button type="button" id="abaMarcar">Marcar</button>
       <button type="button" id="abaSorteio">Sorteio</button>
     </nav>
     <div id="telaSorteio" hidden>
@@ -43,6 +46,14 @@
       <button id="sortear" class="btn" disabled>Sortear</button>
       <button id="testar" class="link">Testar a roleta (não vale)</button>
     </div>
+    <form id="telaMarcar" hidden>
+      <label>Nome<input id="mNome" required minlength="2" maxlength="60"></label>
+      <label>Telefone com DDD<input id="mTel" type="tel" required maxlength="16" placeholder="(15) 99999-9999"></label>
+      <p>Toque nos números desta pessoa:</p>
+      <div id="mGrade" class="mini"></div>
+      <p id="mErro" class="erro"></p>
+      <button class="btn" id="mSalvar" disabled>Escolha os números</button>
+    </form>
     <div id="telaLista">
     <div id="resumo" class="resumo"></div>
     <button id="gerarRelatorio" class="btn">Gerar relatório em imagem</button>
@@ -57,17 +68,17 @@
 <dialog id="modal">
   <form id="form">
     <img id="foto" class="foto" alt="Perfume sorteado" hidden>
-    <h2>Número <b class="num"></b></h2>
+    <h2>Número(s) <b class="num"></b></h2>
     <p class="valor-destaque"></p>
     <label>Seu nome<input id="nome" required minlength="2" maxlength="60" autocomplete="name"></label>
     <label>Telefone com DDD<input id="tel" type="tel" required maxlength="16" autocomplete="tel" placeholder="(15) 99999-9999"></label>
     <p id="erro" class="erro"></p>
-    <button class="btn" id="reservar">Escolher este número</button>
+    <button class="btn" id="reservar">Enviar pedido</button>
     <button type="button" class="link fechar">Cancelar</button>
     <p><small>⚠️ Após a confirmação do Pix, mediante o comprovante, seu número será marcado.</small></p>
   </form>
   <div id="sucesso" hidden>
-    <h2>Quase lá! Número <b class="num"></b></h2>
+    <h2>Quase lá! <b class="num"></b></h2>
     <p><strong>1.</strong> Pague no Pix<span id="valor"></span>:</p>
     <div class="pix" id="chave"></div>
     <button type="button" class="btn sec" id="copiar">Copiar chave Pix</button>
