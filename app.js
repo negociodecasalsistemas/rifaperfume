@@ -93,6 +93,8 @@ $("#form").onsubmit = async (e) => {
       RIFA.preco ? `Valor: ${RIFA.preco}` : null,
       `Pix: ${RIFA.pix}`,
       ``,
+      `⚠️ Após a confirmação do Pix, mediante o comprovante, seu número será marcado.`,
+      ``,
       `Confirmar (somente organizador):`,
       link
     ].filter((l) => l !== null).join("\n");
