@@ -2,6 +2,7 @@
 export const RIFA = {
   titulo: "Rifa do Perfume",
   descricao: "Escolha seu número da sorte!",
+  imagem: "perfume.jpg",  // foto do prêmio, na mesma pasta do index.html
   preco: "",              // ex.: "R$ 10,00" (vazio = não mostra)
   whatsapp: "5515997083366",
   pix: "15997083366",

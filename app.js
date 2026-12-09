@@ -24,6 +24,9 @@ if (RIFA.preco) {
   $("#valor").textContent = ` (${RIFA.preco})`;
 }
 $("#chave").textContent = RIFA.pix;
+// só aparece se a imagem carregar
+$("#foto").onload = () => ($("#foto").hidden = false);
+if (RIFA.imagem) $("#foto").src = RIFA.imagem;
 
 const aviso = (t) => { $("#aviso").textContent = t; $("#aviso").hidden = !t; };
 

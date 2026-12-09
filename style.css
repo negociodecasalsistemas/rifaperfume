@@ -13,6 +13,7 @@ i.livre{background:#fff;border:2px solid var(--cor)}i.reservado{background:var(-
 .bola.reservado,.bola.pago{color:#fff;cursor:default;box-shadow:none}
 .bola.reservado{background:var(--res);border-color:var(--res)}.bola.pago{background:var(--pago);border-color:var(--pago)}
 dialog{border:0;border-radius:20px;padding:24px;width:min(92vw,360px);text-align:center;color:var(--txt)}
+.foto{display:block;width:100%;height:min(190px,28vh);object-fit:contain;background:#fff;border-radius:12px}
 dialog::backdrop{background:#0008}
 label{display:block;text-align:left;font-size:.85rem;margin-bottom:12px}
 input{width:100%;padding:12px;margin-top:4px;border:1px solid #ccc;border-radius:10px;font-size:1rem}
