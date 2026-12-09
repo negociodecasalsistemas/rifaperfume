@@ -1,5 +1,5 @@
 // Gera as imagens (relatório e rifa) em canvas
-const COR = { roxo: "#6d4aff", txt: "#1e1b2e", cinza: "#77738a", fundo: "#f6f5fb", pago: "#17a866", res: "#ffb020" };
+const COR = { roxo: "#e8b24a", txt: "#f7ead0", cinza: "#c3b29a", fundo: "#221d1a", pago: "#2f9467", res: "#6f625a", card: "#332b26", escuro: "#2a1704" };
 const L = 1080;
 
 function tela(h) {
@@ -34,11 +34,11 @@ export function imagemRelatorio({ titulo, linhas, resumo }) {
   const topo = 520;
   const [c, g] = tela(topo + Math.max(linhas.length, 1) * 76 + 90);
   caixa(g, 0, -30, L, 220, COR.roxo, 30);
-  texto(g, titulo, L / 2, 70, 56, "#fff", "center", 800, 1000);
-  texto(g, "Relatório · " + agora(), L / 2, 135, 30, "#e9e4ff", "center");
+  texto(g, titulo, L / 2, 70, 56, COR.escuro, "center", 800, 1000);
+  texto(g, "Relatório · " + agora(), L / 2, 135, 30, COR.escuro, "center");
   resumo.forEach(([rotulo, valor], i) => {
     const x = 40 + (i % 3) * 340, y = 215 + Math.floor(i / 3) * 130;
-    caixa(g, x, y, 320, 112, "#fff");
+    caixa(g, x, y, 320, 112, COR.card);
     texto(g, rotulo, x + 160, y + 33, 25, COR.cinza, "center");
     texto(g, valor, x + 160, y + 76, 38, COR.txt, "center", 800, 300);
   });
@@ -48,7 +48,7 @@ export function imagemRelatorio({ titulo, linhas, resumo }) {
   if (!linhas.length) texto(g, "Nenhum número escolhido ainda.", L / 2, topo + 40, 30, COR.cinza, "center");
   linhas.forEach((l, i) => {
     const y = topo + i * 76;
-    caixa(g, 40, y, 1000, 66, "#fff", 16);
+    caixa(g, 40, y, 1000, 66, COR.card, 16);
     texto(g, l.n, 60, y + 34, 32, COR.roxo, "left", 800);
     texto(g, l.nome, 160, y + 34, 29, COR.txt, "left", 400, 400);
     texto(g, l.telefone, 580, y + 34, 29);
@@ -73,14 +73,16 @@ export function imagemRifa({ titulo, preco, status, foto, link }) {
     const n = String(i).padStart(2, "0"), s = status(n);
     const x = 63 + (i % 10) * 106, y = topo + Math.floor(i / 10) * 106;
     g.beginPath(); g.arc(x, y, 46, 0, Math.PI * 2);
-    g.fillStyle = s === "pago" ? COR.pago : s ? COR.res : "#fff"; g.fill();
-    g.lineWidth = 4; g.strokeStyle = s ? g.fillStyle : COR.roxo; g.stroke();
-    texto(g, n, x, y + 2, 34, s ? "#fff" : COR.txt, "center", 700);
+    g.fillStyle = s === "pago" ? COR.pago : s ? COR.res : "#e59a22"; g.fill();
+    // brilho da gota
+    g.beginPath(); g.ellipse(x - 17, y - 25, 13, 8, -0.6, 0, Math.PI * 2);
+    g.fillStyle = "rgba(255,255,255,.55)"; g.fill();
+    texto(g, n, x, y + 2, 34, s ? "#fff" : COR.escuro, "center", 700);
   }
-  [["Livre", "#fff"], ["Reservado", COR.res], ["Pago", COR.pago]].forEach(([t, cor], i) => {
+  [["Livre", "#e59a22"], ["Reservado", COR.res], ["Pago", COR.pago]].forEach(([t, cor], i) => {
     const x = 250 + i * 240;
     g.beginPath(); g.arc(x, topo + 1040, 15, 0, Math.PI * 2);
-    g.fillStyle = cor; g.fill(); g.lineWidth = 3; g.strokeStyle = i ? cor : COR.roxo; g.stroke();
+    g.fillStyle = cor; g.fill();
     texto(g, t, x + 28, topo + 1042, 30);
   });
   texto(g, "Atualizada em " + agora(), L / 2, topo + 1105, 26, COR.cinza, "center");
