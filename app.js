@@ -16,7 +16,10 @@ const selecionados = new Set(), manuais = new Set();
 let mini = null, sorteio = null, numeros = {}, pedidos = {}, escolhidos = [], admin = false, pararPedidos = null;
 
 const params = new URLSearchParams(location.search);
-let confirmar = params.has("confirmar")
+// área do organizador só existe no endereço /organizador
+const rotaAdmin = location.pathname.replace(/\/$/, "") === "/organizador";
+if (!rotaAdmin && params.has("confirmar")) location.replace("/organizador" + location.search); // links antigos
+let confirmar = rotaAdmin && params.get("c")
   ? { n: params.get("confirmar"), token: params.get("c") } : null;
 
 document.title = RIFA.titulo;
@@ -64,7 +67,7 @@ onValue(ref(db, "numeros"), (snap) => {
     if (r) selecionados.delete(pad(i));
   });
   atualizarSelecao();
-  if (!carregou && !confirmar) aviso("");
+  if (!carregou && !rotaAdmin) aviso("");
   carregou = true;
   desenharPainel();
 }, (e) => { console.error(e); aviso(""); });
@@ -80,7 +83,7 @@ function alternar(conjunto, n, depois) {
 function atualizarSelecao() {
   bolas.forEach((b, i) => b.classList.toggle("marcado", selecionados.has(pad(i))));
   const q = selecionados.size;
-  $("#continuar").hidden = !q || !$("#painel").hidden;
+  $("#continuar").hidden = !q || rotaAdmin;
   $("#divulgar").style.visibility = q ? "hidden" : ""; // o botão flutuante ocupa esse lugar
   $("#continuar").textContent = `Continuar · ${plural(q)} · ${reais(q)} →`;
 }
@@ -114,7 +117,7 @@ $("#form").onsubmit = async (e) => {
     // um registro por número; o pedido não marca nada até o organizador confirmar
     await update(ref(db), Object.fromEntries(nums.map((n) =>
       [`pedidos/${token}_${n}`, { n, nome, telefone, token, ts }])));
-    const link = `${location.origin}${location.pathname}?confirmar=${nums.join("-")}&c=${token}`;
+    const link = `${location.origin}/organizador?confirmar=${nums.join("-")}&c=${token}`;
     const linha = "━━━━━━━━━━━━━━";
     const msg = [
       `🎟️ *${RIFA.titulo.toUpperCase()}*`,
@@ -174,33 +177,28 @@ const entrar = () => signInWithPopup(auth, new GoogleAuthProvider())
 $("#login").onclick = entrar;
 $("#sair").onclick = () => signOut(auth).then(() => location.reload());
 
-function verPainel(abrir) {
-  $("#painel").hidden = !abrir;
-  ["#grade", "header", ".legenda", "#acoes"].forEach((s) => ($(s).hidden = abrir));
-  atualizarSelecao();
-  if (abrir) { aviso(""); desenharPainel(); }
-}
-$("#abrirPainel").onclick = () => verPainel(true);
-$("#voltar").onclick = () => verPainel(false);
-
-if (confirmar) {
+if (rotaAdmin) {
+  ["#grade", "header", ".legenda"].forEach((q) => ($(q).hidden = true));
   $("#acoes").hidden = false;
-  aviso("Para confirmar o número, entre com a conta do organizador.");
+  aviso("Área restrita ao organizador.");
 
   onAuthStateChanged(auth, async (user) => {
     admin = !!user && RIFA.admins.includes(user.email);
-    $("#login").hidden = admin;
+    $("#acoes").hidden = admin;
+    $("#painel").hidden = !admin;
     $("#login").textContent = user ? "Entrar com outra conta" : "Entrar com Google";
-    $("#abrirPainel").hidden = $("#compartilharRifa").hidden = !admin;
     pararPedidos?.();
     pararPedidos = null;
     pedidos = {};
     if (user && !admin) aviso("Essa conta não tem permissão.");
     if (!admin) return;
+    aviso("");
     pararPedidos = onValue(ref(db, "pedidos"), (s) => { pedidos = s.val() || {}; desenharPainel(); });
-    await confirmarPeloLink();
+    desenharPainel();
+    if (confirmar) await confirmarPeloLink();
   });
 }
+$("#voltar").onclick = () => location.assign("/");
 
 // marca o número para o dono do pedido
 async function marcar(id, p) {
@@ -214,7 +212,6 @@ async function marcar(id, p) {
 }
 
 async function confirmarPeloLink() {
-  if (confirmar.n === "painel") return aviso(""); // acesso direto ao painel
   const { token } = confirmar;
   try {
     if (!/^[0-9a-f]{32}$/.test(token)) return aviso("Link inválido.");
@@ -279,7 +276,7 @@ function desenharPainel() {
 
 // ---------- Imagens ----------
 // link público do site (sem os dados de confirmação)
-const linkRifa = location.origin + location.pathname;
+const linkRifa = location.origin + "/";
 let arquivo = null, legenda = "";
 async function mostrarPrevia(gerar, nome, texto = "") {
   try {
@@ -300,8 +297,8 @@ const rifaAtual = () => mostrarPrevia(() => imagemRifa({
   link: linkRifa
 }), "rifa.png", `${RIFA.titulo} - escolha o seu número: ${linkRifa}`);
 $("#divulgar").onclick = rifaAtual;
-$("#divulgar").hidden = !!confirmar;
-$("#compartilharRifa").onclick = $("#compartilharRifa2").onclick = rifaAtual;
+$("#divulgar").hidden = rotaAdmin;
+$("#compartilharRifa2").onclick = rifaAtual;
 $("#gerarRelatorio").onclick = () =>
   mostrarPrevia(() => imagemRelatorio({ titulo: RIFA.titulo, ...dados() }), "relatorio.png");
 $("#fecharPrevia").onclick = () => $("#previa").close();

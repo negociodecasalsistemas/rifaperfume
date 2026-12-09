@@ -1,0 +1,3 @@
+{
+  "rewrites": [{ "source": "/organizador", "destination": "/index.html" }]
+}
