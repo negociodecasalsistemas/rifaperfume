@@ -53,25 +53,28 @@ export function imagemRelatorio({ titulo, linhas, resumo }) {
     texto(g, l.nome, 160, y + 34, 29, COR.txt, "left", 400, 400);
     texto(g, l.telefone, 580, y + 34, 29);
     caixa(g, 850, y + 12, 170, 42, l.pago ? COR.pago : COR.res, 21);
-    texto(g, l.pago ? "Pago" : "Pendente", 935, y + 34, 25, "#fff", "center", 700);
+    texto(g, l.pago ? "Reservado" : "Aguardando", 935, y + 34, 25, "#fff", "center", 700);
   });
   return png(c);
 }
 
-export function imagemRifa({ titulo, preco, status, foto, link }) {
-  const topo = foto ? 1060 : 380;
+export function imagemRifa({ titulo, preco, status, foto, link, sorteio }) {
+  const topo = foto ? 1090 : 440;
   const [c, g] = tela(topo + 1180);
   texto(g, titulo, L / 2, 75, 62, COR.txt, "center", 800, 1000);
-  if (preco) texto(g, preco + " por número", L / 2, 145, 36, COR.roxo, "center", 700);
-  texto(g, "Sorteio após todos os números serem escolhidos", L / 2, 200, 30, COR.cinza, "center", 400, 1000);
+  if (preco) {
+    caixa(g, 190, 120, 700, 90, COR.roxo, 45);
+    texto(g, "Apenas " + preco + " por número", L / 2, 167, 46, COR.escuro, "center", 800, 660);
+  }
+  texto(g, "Sorteio: " + sorteio, L / 2, 245, 38, COR.txt, "center", 700, 1000);
   if (foto) {
     const e = Math.min(700 / foto.naturalWidth, 640 / foto.naturalHeight);
     const w = foto.naturalWidth * e, h = foto.naturalHeight * e;
-    caixa(g, (L - w) / 2 - 12, 240, w + 24, h + 24, "#fff");
-    g.drawImage(foto, (L - w) / 2, 252, w, h);
+    caixa(g, (L - w) / 2 - 12, 270, w + 24, h + 24, "#fff");
+    g.drawImage(foto, (L - w) / 2, 282, w, h);
   }
-  [["Livre", "#e59a22"], ["Reservado", COR.res], ["Pago", COR.pago]].forEach(([t, cor], i) => {
-    const x = 90 + i * 310, y = topo - 115;
+  [["Livre", "#e59a22"], ["Reservado", COR.pago]].forEach(([t, cor], i) => {
+    const x = 245 + i * 310, y = topo - 115;
     caixa(g, x, y - 34, 280, 68, COR.card, 34);
     g.beginPath(); g.arc(x + 45, y, 18, 0, Math.PI * 2);
     g.fillStyle = cor; g.fill();

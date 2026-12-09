@@ -92,3 +92,11 @@ header .regra{font-size:.75rem;color:var(--cor);border:1px solid #e8b24a55;borde
 @keyframes cai{0%{opacity:1;transform:translateY(0) rotate(0)}100%{opacity:1;transform:translateY(500px) rotate(540deg)}}
 @keyframes surge{0%{transform:scale(0)}70%{transform:scale(1.2)}100%{transform:scale(1)}}
 .capa{display:block;margin:0 auto 4px;height:min(90px,12vh);border-radius:12px;border:1px solid #e8b24a88}
+
+/* preço e data em destaque */
+header .preco{display:inline-block;margin:4px 3px 0;padding:4px 14px;border-radius:20px;background:linear-gradient(135deg,#fff0bd,#e8a32f);color:#241a0e;font-size:1.05rem;font-weight:800}
+header .regra{margin:4px 3px 0;font-size:.85rem}
+.valor-destaque{margin:0 0 10px;font-size:1.35rem;font-weight:800;color:var(--cor)}
+.bola.reservado{background:radial-gradient(circle at 50% 85%,#55c995,#2f9467 55%,#155238);color:#fff}
+i.reservado{background:var(--pago)}
+.selo.pendente{background:var(--res)}

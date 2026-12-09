@@ -36,22 +36,21 @@ function confetes() {
   }));
 }
 
-// numeros(): { pagos: ["00", ...], escolhidos: n }  |  pessoa(n): { nome, telefone }
-export function criarSorteio({ numeros, pessoa, compartilhar }) {
+// entram na roleta só os números reservados (confirmados)
+export function criarSorteio({ reservados, liberado, dia, pessoa, compartilhar }) {
   let girando = false, giro = null, vencedor = null;
   const todos = Array.from({ length: 100 }, (_, i) => String(i).padStart(2, "0"));
 
   function atualizar() {
     if (girando) return;
-    const { pagos, escolhidos } = numeros();
-    const pronto = escolhidos === 100 && pagos.length === 100;
+    const lista = reservados(), pronto = liberado(lista.length);
     $("#sortear").disabled = !pronto;
     $("#situacao").textContent = pronto
-      ? "Tudo pronto! Os 100 números estão pagos."
-      : `Liberado quando os 100 estiverem pagos: ${escolhidos} escolhidos, ${pagos.length} pagos.`;
+      ? `Tudo pronto! ${lista.length} números reservados na roleta.`
+      : `Sorteio em ${dia}. Reservados até agora: ${lista.length}.`;
     $("#testar").hidden = pronto;
     giro?.cancel();
-    desenhar(todos);
+    desenhar(pronto ? lista : todos);
   }
 
   async function girar(teste) {
@@ -59,18 +58,18 @@ export function criarSorteio({ numeros, pessoa, compartilhar }) {
     if (!teste && vencedor && !confirm(`Já saiu o número ${vencedor}. Sortear de novo?`)) return;
     girando = true;
     $("#sortear").disabled = $("#testar").disabled = true;
-    const i = aleatorio(todos.length), n = todos[i];
-    const angulo = 360 * 7 - (i + 0.5) * (360 / todos.length);
+    const lista = teste ? todos : reservados();
+    const i = aleatorio(lista.length), n = lista[i];
+    const angulo = 360 * 7 - (i + 0.5) * (360 / lista.length);
     giro?.cancel();
-    desenhar(todos);
+    desenhar(lista);
     giro = $("#roleta").animate(
       [{ transform: "rotate(0deg)" }, { transform: `rotate(${angulo}deg)` }],
       { duration: 7000, easing: "cubic-bezier(.12,.7,.1,1)", fill: "forwards" });
     await giro.finished;
     girando = false;
     $("#testar").disabled = false;
-    const { pagos, escolhidos } = numeros();
-    $("#sortear").disabled = !(escolhidos === 100 && pagos.length === 100);
+    $("#sortear").disabled = !liberado(reservados().length);
 
     const p = pessoa(n);
     if (!teste) vencedor = n;

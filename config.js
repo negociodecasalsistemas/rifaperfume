@@ -2,11 +2,12 @@
 export const RIFA = {
   titulo: "Sorteio Perfume",
   descricao: "Escolha seu número da sorte!",
-  imagem: "perfume.jpg",  // foto do prêmio, na mesma pasta do index.html
-  preco: "",              // ex.: "R$ 10,00" (vazio = não mostra)
+  preco: "R$ 10,00",
+  sorteio: "19 de dezembro",   // data mostrada ao público
+  dataSorteio: "2026-12-19",   // a partir desse dia o botão Sortear é liberado
   whatsapp: "5515997083366",
   pix: "15997083366",
-  adminEmail: "chicoparaiba1210@gmail.com" // se mudar, mude também em database.rules.json
+  admins: ["chicoparaiba1210@gmail.com", "excellentservices.excel@gmail.com"] // se mudar, mude também em database.rules.json
 };
 
 export const firebaseConfig = {
