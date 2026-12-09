@@ -21,13 +21,23 @@
   <p id="aviso" class="aviso">Carregando números…</p>
   <div id="grade" class="grade"></div>
 
-  <section id="painel" hidden>
-    <h2>Painel do organizador</h2>
-    <p id="resumo"></p>
-    <div id="lista"></div>
-  </section>
+  <button id="divulgar" class="btn" hidden>Compartilhar rifa</button>
 
-  <footer><button id="login" class="link">Área do organizador</button></footer>
+  <div id="acoes" hidden>
+    <button id="login" class="btn">Entrar com Google</button>
+    <button id="abrirPainel" class="btn" hidden>Área do organizador</button>
+    <button id="compartilharRifa" class="btn sec" hidden>Compartilhar rifa atualizada</button>
+  </div>
+
+  <section id="painel" hidden>
+    <h2>Área do organizador</h2>
+    <div id="resumo" class="resumo"></div>
+    <button id="gerarRelatorio" class="btn">Gerar relatório em imagem</button>
+    <button id="compartilharRifa2" class="btn sec">Compartilhar rifa atualizada</button>
+    <div id="lista"></div>
+    <button id="voltar" class="link">Ver a rifa</button>
+    <button id="sair" class="link">Sair da conta</button>
+  </section>
 </main>
 
 <dialog id="modal">
@@ -50,6 +60,11 @@
     <a class="btn zap" id="zap" target="_blank" rel="noopener">Enviar no WhatsApp</a>
     <button type="button" class="link fechar">Fechar</button>
   </div>
+</dialog>
+<dialog id="previa">
+  <img id="previaImg" alt="Pré-visualização">
+  <button id="enviarImg" class="btn"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg> Compartilhar</button>
+  <button id="fecharPrevia" class="link">Fechar</button>
 </dialog>
 <script type="module" src="app.js"></script>
 </body>

@@ -2,6 +2,7 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.5/fireba
 import { getDatabase, ref, onValue, update, get } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-database.js";
 import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js";
 import { RIFA, firebaseConfig } from "./config.js";
+import { imagemRelatorio, imagemRifa } from "./relatorio.js";
 
 const app = initializeApp(firebaseConfig);
 const db = getDatabase(app);
@@ -121,64 +122,93 @@ $("#copiar").onclick = async () => {
   }
 };
 
-// ---------- Organizador ----------
+// ---------- Painel ----------
+const preco = Number(String(RIFA.preco).replace(/[^\d,]/g, "").replace(",", ".")) || 0;
+const reais = (q) => preco ? (q * preco).toLocaleString("pt-BR", { style: "currency", currency: "BRL" }) : "—";
+const fone = (t) => t.replace(/^(\d{2})(\d{4,5})(\d{4})$/, "($1) $2-$3");
+
+const el = (tag, classe, t) => {
+  const e = document.createElement(tag);
+  e.className = classe;
+  if (t !== undefined) e.textContent = t;
+  return e;
+};
+
+// ---------- Organizador (só pelo link da comanda) ----------
 const entrar = () => signInWithPopup(auth, new GoogleAuthProvider())
   .catch((e) => aviso("Falha no login: " + e.code + ". Abra o link no Chrome ou Safari."));
-$("#login").onclick = () => (auth.currentUser ? signOut(auth) : entrar());
+$("#login").onclick = entrar;
+$("#sair").onclick = () => signOut(auth).then(() => location.reload());
+
+function verPainel(abrir) {
+  $("#painel").hidden = !abrir;
+  ["#grade", "header", ".legenda", "#acoes"].forEach((s) => ($(s).hidden = abrir));
+  if (abrir) { aviso(""); desenharPainel(); }
+}
+$("#abrirPainel").onclick = () => verPainel(true);
+$("#voltar").onclick = () => verPainel(false);
 
 if (confirmar) {
+  $("#acoes").hidden = false;
   aviso("Para confirmar o número, entre com a conta do organizador.");
-  $("#login").className = "btn";
-  $("#aviso").after($("#login"));
-}
 
-onAuthStateChanged(auth, async (user) => {
-  admin = !!user && user.email === RIFA.adminEmail;
-  $("#login").textContent = user ? "Sair" : confirmar ? "Entrar com Google" : "Área do organizador";
-  $("#painel").hidden = !admin;
-  pararPedidos?.();
-  pararPedidos = null;
-  pedidos = {};
-  if (user && !admin) aviso("Essa conta não tem permissão.");
-  if (!admin) return;
-  pararPedidos = onValue(ref(db, "pedidos"), (s) => { pedidos = s.val() || {}; desenharPainel(); });
-  if (confirmar) await confirmarPeloLink();
-});
+  onAuthStateChanged(auth, async (user) => {
+    admin = !!user && user.email === RIFA.adminEmail;
+    $("#login").hidden = admin;
+    $("#login").textContent = user ? "Entrar com outra conta" : "Entrar com Google";
+    $("#abrirPainel").hidden = $("#compartilharRifa").hidden = !admin;
+    pararPedidos?.();
+    pararPedidos = null;
+    pedidos = {};
+    if (user && !admin) aviso("Essa conta não tem permissão.");
+    if (!admin) return;
+    pararPedidos = onValue(ref(db, "pedidos"), (s) => { pedidos = s.val() || {}; desenharPainel(); });
+    await confirmarPeloLink();
+  });
+}
 
 async function confirmarPeloLink() {
   const { n, token } = confirmar;
   try {
     if (!/^\d{2}$/.test(n)) return aviso("Link inválido.");
     const p = (await get(ref(db, "pedidos/n" + n))).val();
-    if (!p || p.token !== token) {
-      aviso(`Link do número ${n} não vale mais (reserva liberada ou substituída).`);
-    } else {
-      await update(ref(db, "numeros/n" + n), { status: "pago" });
-      aviso(`✅ Número ${n} confirmado para ${p.nome}!`);
-    }
-    confirmar = null;
-    history.replaceState(null, "", location.pathname);
+    if (!p || p.token !== token)
+      return aviso(`Link do número ${n} não vale mais (reserva liberada ou substituída).`);
+    await update(ref(db, "numeros/n" + n), { status: "pago" });
+    aviso(`✅ Número ${n} confirmado para ${p.nome}!`);
   } catch (e) {
     console.error(e);
     aviso("Erro ao confirmar. Recarregue a página e tente de novo.");
   }
 }
 
+function dados() {
+  const linhas = Object.keys(pedidos).sort().map((k) => ({
+    k, n: k.slice(1), nome: pedidos[k].nome, telefone: fone(pedidos[k].telefone),
+    pago: numeros[k]?.status === "pago"
+  }));
+  const total = linhas.length, pagos = linhas.filter((l) => l.pago).length;
+  const resumo = [
+    ["Escolhidos", total], ["Pagos", pagos], ["Pendentes", total - pagos],
+    ["Valor total", reais(total)], ["Recebido", reais(pagos)], ["A receber", reais(total - pagos)]
+  ];
+  return { linhas, resumo };
+}
+
 function desenharPainel() {
   if (!admin) return;
-  const chaves = Object.keys(pedidos).sort();
-  const pagos = chaves.filter((k) => numeros[k]?.status === "pago").length;
-  $("#resumo").textContent = `${chaves.length} escolhidos · ${pagos} pagos · ${100 - chaves.length} livres`;
-  $("#lista").replaceChildren(...chaves.map((k) => {
-    const p = pedidos[k], n = k.slice(1), pago = numeros[k]?.status === "pago";
-    const div = document.createElement("div");
-    div.className = "item";
-    const info = document.createElement("div");
-    info.textContent = `${n} · ${p.nome} · ${p.telefone} · ${pago ? "PAGO ✅" : "aguardando"}`;
-    div.append(info);
-    const botao = (texto, fn) => {
-      const b = document.createElement("button");
-      b.textContent = texto;
+  const { linhas, resumo } = dados();
+  $("#resumo").replaceChildren(...resumo.map(([r, v]) => {
+    const d = el("div", "cartao");
+    d.append(el("small", "", r), el("b", "", v));
+    return d;
+  }));
+  $("#lista").replaceChildren(...linhas.map(({ k, n, nome, telefone, pago }) => {
+    const div = el("div", "item");
+    div.append(el("div", "", `${n} · ${nome} · ${telefone}`),
+      el("span", "selo " + (pago ? "pago" : "reservado"), pago ? "Pago" : "Pendente"));
+    const botao = (t, fn) => {
+      const b = el("button", "", t);
       b.onclick = () => fn().catch(() => aviso("Não foi possível salvar."));
       div.append(b);
     };
@@ -190,3 +220,43 @@ function desenharPainel() {
     return div;
   }));
 }
+
+// ---------- Imagens ----------
+// link público do site (sem os dados de confirmação)
+const linkRifa = location.origin + location.pathname;
+let arquivo = null, legenda = "";
+async function mostrarPrevia(gerar, nome, texto = "") {
+  try {
+    legenda = texto;
+    arquivo = new File([await gerar()], nome, { type: "image/png" });
+    URL.revokeObjectURL($("#previaImg").src);
+    $("#previaImg").src = URL.createObjectURL(arquivo);
+    $("#previa").showModal();
+  } catch (e) {
+    console.error(e);
+    aviso("Não foi possível gerar a imagem.");
+  }
+}
+const rifaAtual = () => mostrarPrevia(() => imagemRifa({
+  titulo: RIFA.titulo, preco: RIFA.preco,
+  status: (n) => numeros["n" + n]?.status,
+  foto: $("#foto").naturalWidth ? $("#foto") : null,
+  link: linkRifa
+}), "rifa.png", `${RIFA.titulo} - escolha o seu número: ${linkRifa}`);
+$("#divulgar").onclick = rifaAtual;
+$("#divulgar").hidden = !!confirmar;
+$("#compartilharRifa").onclick = $("#compartilharRifa2").onclick = rifaAtual;
+$("#gerarRelatorio").onclick = () =>
+  mostrarPrevia(() => imagemRelatorio({ titulo: RIFA.titulo, ...dados() }), "relatorio.png");
+$("#fecharPrevia").onclick = () => $("#previa").close();
+$("#enviarImg").onclick = async () => {
+  if (navigator.canShare?.({ files: [arquivo] })) {
+    try { await navigator.share({ files: [arquivo], ...(legenda && { text: legenda }) }); return; }
+    catch (e) { if (e.name === "AbortError") return; }
+  }
+  // sem compartilhamento no navegador: baixa a imagem
+  const a = el("a", "");
+  a.href = $("#previaImg").src;
+  a.download = arquivo.name;
+  a.click();
+};
