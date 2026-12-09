@@ -76,9 +76,8 @@ export function criarSorteio({ reservados, liberado, dia, pessoa, compartilhar }
     $("#ganhoTitulo").textContent = teste ? "TESTE (não vale)" : "🎉 Parabéns! 🎉";
     $("#ganhoNumero").textContent = n;
     $("#ganhoNome").textContent = p?.nome || "Número sem comprador";
-    $("#ganhoFone").textContent = p?.telefone || "";
-    $("#compartilharVitoria").hidden = teste;
-    $("#compartilharVitoria").onclick = () => compartilhar(n, p.nome);
+    $("#compartilharVitoria").hidden = teste || !p;
+    $("#compartilharVitoria").onclick = () => compartilhar(n, p.nome, p.telefone);
     teste ? $("#confetes").replaceChildren() : confetes();
     $("#ganhador").showModal();
   }

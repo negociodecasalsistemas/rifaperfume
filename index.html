@@ -46,7 +46,7 @@
     </div>
     <form id="telaMarcar" hidden>
       <label>Nome<input id="mNome" required minlength="2" maxlength="60"></label>
-      <label>Telefone com DDD<input id="mTel" type="tel" required maxlength="16" placeholder="(15) 99999-9999"></label>
+      <label>WhatsApp com DDD<input id="mTel" type="tel" required maxlength="16" placeholder="(15) 99999-9999"></label>
       <p>Toque nos números desta pessoa:</p>
       <div id="mGrade" class="mini"></div>
       <p id="mErro" class="erro"></p>
@@ -69,7 +69,7 @@
     <h2>Número(s) <b class="num"></b></h2>
     <p class="valor-destaque"></p>
     <label>Seu nome<input id="nome" required minlength="2" maxlength="60" autocomplete="name"></label>
-    <label>Telefone com DDD<input id="tel" type="tel" required maxlength="16" autocomplete="tel" placeholder="(15) 99999-9999"></label>
+    <label>Seu WhatsApp com DDD (é por ele que falamos com você)<input id="tel" type="tel" required maxlength="16" autocomplete="tel" placeholder="(15) 99999-9999"></label>
     <p id="erro" class="erro"></p>
     <button class="btn" id="reservar">Enviar pedido</button>
     <button type="button" class="link fechar">Cancelar</button>
@@ -90,12 +90,13 @@
   <h2 id="ganhoTitulo"></h2>
   <div id="ganhoNumero"></div>
   <h2 id="ganhoNome"></h2>
-  <p id="ganhoFone"></p>
-  <button id="compartilharVitoria" class="btn">Compartilhar vitória</button>
+  <button id="compartilharVitoria" class="btn">Gerar imagem do vencedor</button>
   <button id="fecharGanhador" class="link">Fechar</button>
 </dialog>
 <dialog id="previa">
   <img id="previaImg" alt="Pré-visualização">
+  <a id="zapGanhador" class="btn zap" target="_blank" rel="noopener" hidden>Enviar no WhatsApp do ganhador</a>
+  <p id="dicaGanhador" hidden><small>A imagem é salva e a conversa abre: toque no 📎 e escolha a imagem.</small></p>
   <button id="enviarImg" class="btn"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg> Compartilhar</button>
   <button id="baixarImg" class="btn sec">⬇ Baixar imagem</button>
   <button id="fecharPrevia" class="link">Fechar</button>

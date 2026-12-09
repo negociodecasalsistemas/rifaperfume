@@ -109,7 +109,7 @@ $("#form").onsubmit = async (e) => {
   const telefone = $("#tel").value.replace(/\D/g, "");
   if (nome.length < 2) return ($("#erro").textContent = "Digite seu nome.");
   if (telefone.length < 10 || telefone.length > 11)
-    return ($("#erro").textContent = "Digite o telefone com DDD.");
+    return ($("#erro").textContent = "Digite seu WhatsApp com DDD.");
 
   const nums = escolhidos, ts = Date.now(), token = novoToken();
   $("#reservar").disabled = true;
@@ -124,7 +124,7 @@ $("#form").onsubmit = async (e) => {
       linha,
       `🔢 *Números (${nums.length}):* ${nums.join(", ")}`,
       `👤 *Nome:* ${nome}`,
-      `📱 *Telefone:* ${fone(telefone)}`,
+      `📱 *WhatsApp:* ${fone(telefone)}`,
       `💰 *Valor total:* ${reais(nums.length)}`,
       `📅 *Sorteio:* ${RIFA.sorteio}`,
       linha,
@@ -278,12 +278,18 @@ function desenharPainel() {
 // link público do site (sem os dados de confirmação)
 const linkRifa = location.origin + "/";
 let arquivo = null, legenda = "";
-async function mostrarPrevia(gerar, nome, texto = "") {
+async function mostrarPrevia(gerar, nome, texto = "", ganhador = null) {
   try {
     legenda = texto;
     arquivo = new File([await gerar()], nome, { type: "image/png" });
     URL.revokeObjectURL($("#previaImg").src);
     $("#previaImg").src = URL.createObjectURL(arquivo);
+    // botão do WhatsApp só aparece na imagem do vencedor
+    $("#zapGanhador").hidden = $("#dicaGanhador").hidden = !ganhador;
+    if (ganhador) {
+      const numero = "55" + ganhador.replace(/\D/g, "");
+      $("#zapGanhador").href = `https://wa.me/${numero}?text=${encodeURIComponent(texto)}`;
+    }
     $("#previa").showModal();
   } catch (e) {
     console.error(e);
@@ -311,6 +317,8 @@ function baixar() {
   a.remove();
 }
 $("#baixarImg").onclick = baixar;
+// o WhatsApp não aceita anexo por link: salva a imagem e abre a conversa do ganhador
+$("#zapGanhador").onclick = baixar;
 $("#enviarImg").onclick = async () => {
   if (navigator.canShare?.({ files: [arquivo] })) {
     try { await navigator.share({ files: [arquivo], ...(legenda && { text: legenda }) }); return; }
@@ -325,12 +333,12 @@ sorteio = criarSorteio({
   liberado: (qtd) => qtd === 100 || (qtd > 0 && new Date().toLocaleDateString("sv") >= RIFA.dataSorteio),
   dia: RIFA.sorteio,
   pessoa: (n) => dados().linhas.find((l) => l.n === n && l.pago),
-  compartilhar: (numero, nome) => {
+  compartilhar: (numero, nome, telefone) => {
     $("#ganhador").close();
     mostrarPrevia(() => imagemVitoria({
       titulo: RIFA.titulo, numero, nome,
       foto: $("#foto").naturalWidth ? $("#foto") : null
-    }), "vencedor.png", `Parabéns, ${nome}! Número ${numero} sorteado. Obrigado por participar!`);
+    }), "vencedor.png", `Parabéns, ${nome}! Número ${numero} sorteado. Obrigado por participar!`, telefone);
   }
 });
 function trocarAba(aba) {
@@ -366,7 +374,7 @@ $("#telaMarcar").onsubmit = async (e) => {
   e.preventDefault();
   const nome = $("#mNome").value.trim(), telefone = $("#mTel").value.replace(/\D/g, "");
   if (nome.length < 2 || telefone.length < 10 || telefone.length > 11)
-    return ($("#mErro").textContent = "Preencha o nome e o telefone com DDD.");
+    return ($("#mErro").textContent = "Preencha o nome e o WhatsApp com DDD.");
   const nums = [...manuais].sort(), ts = Date.now(), token = novoToken(), dadosNovos = {};
   for (const n of nums) {
     dadosNovos[`pedidos/${token}_${n}`] = { n, nome, telefone, token, ts };
