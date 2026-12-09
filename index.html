@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="theme-color" content="#2b2522">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Rifa do Perfume</title>
+<title>Sorteio Perfume</title>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -13,6 +13,7 @@
     <h1 id="titulo"></h1>
     <p id="descricao"></p>
     <p id="preco" class="preco" hidden></p>
+    <p class="regra">🎁 O sorteio acontece após todos os números serem escolhidos</p>
   </header>
   <div class="legenda">
     <span><i class="livre"></i>Livre</span>
@@ -32,10 +33,22 @@
 
   <section id="painel" hidden>
     <h2>Área do organizador</h2>
+    <nav class="abas">
+      <button type="button" id="abaLista" class="ativa">Participantes</button>
+      <button type="button" id="abaSorteio">Sorteio</button>
+    </nav>
+    <div id="telaSorteio" hidden>
+      <p id="situacao"></p>
+      <div class="roda"><span class="seta"></span><canvas id="roleta" width="800" height="800"></canvas></div>
+      <button id="sortear" class="btn" disabled>Sortear</button>
+      <button id="testar" class="link">Testar a roleta (não vale)</button>
+    </div>
+    <div id="telaLista">
     <div id="resumo" class="resumo"></div>
     <button id="gerarRelatorio" class="btn">Gerar relatório em imagem</button>
     <button id="compartilharRifa2" class="btn sec">Compartilhar rifa atualizada</button>
     <div id="lista"></div>
+    </div>
     <button id="voltar" class="link">Ver a rifa</button>
     <button id="sair" class="link">Sair da conta</button>
   </section>
@@ -61,6 +74,15 @@
     <a class="btn zap" id="zap" target="_blank" rel="noopener">Enviar no WhatsApp</a>
     <button type="button" class="link fechar">Fechar</button>
   </div>
+</dialog>
+<dialog id="ganhador">
+  <div id="confetes" aria-hidden="true"></div>
+  <h2 id="ganhoTitulo"></h2>
+  <div id="ganhoNumero"></div>
+  <h2 id="ganhoNome"></h2>
+  <p id="ganhoFone"></p>
+  <button id="compartilharVitoria" class="btn">Compartilhar vitória</button>
+  <button id="fecharGanhador" class="link">Fechar</button>
 </dialog>
 <dialog id="previa">
   <img id="previaImg" alt="Pré-visualização">

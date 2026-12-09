@@ -59,10 +59,11 @@ export function imagemRelatorio({ titulo, linhas, resumo }) {
 }
 
 export function imagemRifa({ titulo, preco, status, foto, link }) {
-  const topo = foto ? 520 : 240;
+  const topo = foto ? 580 : 300;
   const [c, g] = tela(topo + 1220);
   texto(g, titulo, L / 2, 75, 62, COR.txt, "center", 800, 1000);
   if (preco) texto(g, preco + " por número", L / 2, 145, 36, COR.roxo, "center", 700);
+  texto(g, "Sorteio após todos os números serem escolhidos", L / 2, topo - 90, 30, COR.cinza, "center", 400, 1000);
   if (foto) {
     const e = Math.min(500 / foto.naturalWidth, 310 / foto.naturalHeight);
     const w = foto.naturalWidth * e, h = foto.naturalHeight * e;
@@ -87,5 +88,31 @@ export function imagemRifa({ titulo, preco, status, foto, link }) {
   });
   texto(g, "Atualizada em " + agora(), L / 2, topo + 1105, 26, COR.cinza, "center");
   if (link) texto(g, "Escolha o seu: " + link.replace("https://", ""), L / 2, topo + 1165, 34, COR.roxo, "center", 700, 1000);
+  return png(c);
+}
+
+export function imagemVitoria({ titulo, numero, nome, foto }) {
+  const [c, g] = tela(1920);
+  const fundo = g.createRadialGradient(L / 2, 650, 50, L / 2, 800, 1300);
+  fundo.addColorStop(0, "#5a4326"); fundo.addColorStop(1, "#16110d");
+  g.fillStyle = fundo; g.fillRect(0, 0, L, 1920);
+  const ouro = g.createLinearGradient(0, 0, L, 1920);
+  ouro.addColorStop(0, "#fff0bd"); ouro.addColorStop(0.5, "#e8b24a"); ouro.addColorStop(1, "#b87a1c");
+  g.strokeStyle = ouro; g.lineWidth = 6; g.strokeRect(36, 36, L - 72, 1848);
+  g.lineWidth = 2; g.strokeRect(56, 56, L - 112, 1808);
+  texto(g, titulo.toUpperCase(), L / 2, 140, 44, ouro, "center", 400, 900);
+  texto(g, "PARABÉNS!", L / 2, 250, 116, ouro, "center", 800, 960);
+  if (foto) {
+    const e = Math.min(760 / foto.naturalWidth, 760 / foto.naturalHeight);
+    const w = foto.naturalWidth * e, h = foto.naturalHeight * e;
+    g.drawImage(foto, (L - w) / 2, 350, w, h);
+    g.lineWidth = 4; g.strokeRect((L - w) / 2, 350, w, h);
+  }
+  g.beginPath(); g.arc(L / 2, 1220, 120, 0, Math.PI * 2); g.fillStyle = ouro; g.fill();
+  texto(g, numero, L / 2, 1226, 120, "#2a1704", "center", 800);
+  texto(g, "NÚMERO SORTEADO", L / 2, 1390, 32, "#c3b29a", "center");
+  texto(g, nome, L / 2, 1500, 78, "#fff3d6", "center", 800, 920);
+  texto(g, "Você ganhou o sorteio!", L / 2, 1610, 44, ouro, "center", 400, 920);
+  texto(g, "Obrigado a todos por participar ✨", L / 2, 1730, 38, "#f7ead0", "center", 400, 920);
   return png(c);
 }

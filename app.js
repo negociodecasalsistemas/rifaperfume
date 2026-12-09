@@ -2,7 +2,8 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.5/fireba
 import { getDatabase, ref, onValue, update, get } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-database.js";
 import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js";
 import { RIFA, firebaseConfig } from "./config.js";
-import { imagemRelatorio, imagemRifa } from "./relatorio.js";
+import { imagemRelatorio, imagemRifa, imagemVitoria } from "./relatorio.js";
+import { criarSorteio } from "./sorteio.js";
 
 const app = initializeApp(firebaseConfig);
 const db = getDatabase(app);
@@ -10,7 +11,7 @@ const auth = getAuth(app);
 const $ = (s) => document.querySelector(s);
 const pad = (n) => String(n).padStart(2, "0");
 
-let numeros = {}, pedidos = {}, escolhido = null, admin = false, pararPedidos = null;
+let sorteio = null, numeros = {}, pedidos = {}, escolhido = null, admin = false, pararPedidos = null;
 
 const params = new URLSearchParams(location.search);
 let confirmar = params.has("confirmar")
@@ -197,6 +198,7 @@ function dados() {
 
 function desenharPainel() {
   if (!admin) return;
+  sorteio?.atualizar();
   const { linhas, resumo } = dados();
   $("#resumo").replaceChildren(...resumo.map(([r, v]) => {
     const d = el("div", "cartao");
@@ -260,3 +262,29 @@ $("#enviarImg").onclick = async () => {
   a.download = arquivo.name;
   a.click();
 };
+
+// ---------- Sorteio ----------
+sorteio = criarSorteio({
+  numeros: () => ({
+    escolhidos: Object.keys(pedidos).length,
+    pagos: Object.keys(pedidos).filter((k) => numeros[k]?.status === "pago")
+  }),
+  pessoa: (n) => dados().linhas.find((l) => l.n === n),
+  compartilhar: (numero, nome) => {
+    $("#ganhador").close();
+    mostrarPrevia(() => imagemVitoria({
+      titulo: RIFA.titulo, numero, nome,
+      foto: $("#foto").naturalWidth ? $("#foto") : null
+    }), "vencedor.png", `Parabéns, ${nome}! Número ${numero} sorteado. Obrigado por participar!`);
+  }
+});
+function trocarAba(sortear) {
+  $("#telaSorteio").hidden = !sortear;
+  $("#telaLista").hidden = sortear;
+  $("#abaSorteio").classList.toggle("ativa", sortear);
+  $("#abaLista").classList.toggle("ativa", !sortear);
+  if (sortear) sorteio.atualizar();
+}
+$("#abaLista").onclick = () => trocarAba(false);
+$("#abaSorteio").onclick = () => trocarAba(true);
+if (admin) sorteio.atualizar();

@@ -33,7 +33,7 @@ h1{font-size:1.35rem}
 header p{margin:2px 0;font-size:.9rem}
 .legenda{margin:6px 0}
 .aviso{margin:4px 0;font-size:.85rem}
-.grade{grid-template-columns:repeat(10,minmax(0,1fr));gap:min(1vw,6px);max-width:max(260px,calc(100vh - 225px));max-width:max(260px,calc(100dvh - 225px));margin:auto}
+.grade{grid-template-columns:repeat(10,minmax(0,1fr));gap:min(1vw,6px);max-width:max(260px,calc(100vh - 260px));max-width:max(260px,calc(100dvh - 260px));margin:auto}
 .bola{width:100%;min-width:0;padding:0;border-width:1.5px;font-size:clamp(.65rem,min(3.4vw,1.9vh),1.05rem)}
 footer{margin-top:4px}
 footer .link{padding:6px;font-size:.8rem}
@@ -76,3 +76,18 @@ i.livre{background:var(--cor);border-color:var(--cor)}
 @keyframes gota{0%,100%{transform:scale(1)}50%{transform:scale(1.05,.95)}}
 @media (prefers-reduced-motion:reduce){.bola{animation:none}}
 .foto{background:transparent}
+
+/* sorteio */
+header .regra{font-size:.75rem;color:var(--cor);border:1px solid #e8b24a55;border-radius:20px;display:inline-block;padding:3px 10px;margin:4px 0 0}
+.abas{display:flex;gap:6px;margin-bottom:12px}
+.abas button{flex:1;padding:10px;border-radius:10px;border:1px solid var(--cor);background:transparent;color:var(--cor);font-weight:700}
+.abas .ativa{background:var(--cor);color:#241a0e}
+#telaSorteio{text-align:center}
+.roda{position:relative;width:min(100%,520px);margin:auto}
+#roleta{display:block;width:100%;border-radius:50%;box-shadow:0 0 0 6px var(--cor),0 8px 30px #000a}
+.seta{position:absolute;z-index:1;top:-10px;left:50%;margin-left:-14px;border:14px solid transparent;border-top:30px solid #fff}
+#ganhador{overflow:hidden}
+#ganhoNumero{width:110px;height:110px;margin:auto;border-radius:50%;background:linear-gradient(135deg,#fff0bd,#d28a1e);color:#2a1704;font-size:3rem;font-weight:800;line-height:110px;animation:surge .7s ease-out}
+#confetes i{position:absolute;top:-12px;width:8px;height:14px;animation:cai 2.5s linear 2 forwards;opacity:0}
+@keyframes cai{0%{opacity:1;transform:translateY(0) rotate(0)}100%{opacity:1;transform:translateY(500px) rotate(540deg)}}
+@keyframes surge{0%{transform:scale(0)}70%{transform:scale(1.2)}100%{transform:scale(1)}}

@@ -1,6 +1,6 @@
 // ===== EDITE AQUI =====
 export const RIFA = {
-  titulo: "Rifa do Perfume",
+  titulo: "Sorteio Perfume",
   descricao: "Escolha seu número da sorte!",
   imagem: "perfume.jpg",  // foto do prêmio, na mesma pasta do index.html
   preco: "",              // ex.: "R$ 10,00" (vazio = não mostra)
