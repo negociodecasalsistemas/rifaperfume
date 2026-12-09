@@ -111,3 +111,27 @@ header .preco{display:block;margin:2px 0 0;padding:0;background:none;color:var(-
 .mini button{aspect-ratio:1;padding:0;border-radius:50%;border:1px solid #e8b24a88;background:transparent;color:var(--txt);font-size:.75rem}
 .mini button.marcado{background:var(--cor);color:#241a0e;font-weight:800}
 .mini button:disabled{background:var(--pago);border-color:var(--pago);opacity:.55}
+
+/* painel do organizador em uma única tela */
+#painel{margin-top:0}
+#painel h2{margin:0 0 6px;font-size:1.1rem;text-align:center}
+.abas{margin-bottom:8px}.abas button{padding:8px 2px}
+#painel>.link{display:inline-block;padding:6px 10px;font-size:.8rem}
+#painel{text-align:center}#telaLista{text-align:left}
+/* sorteio */
+#situacao{margin:0 0 14px;font-size:.85rem}
+.roda{width:min(100% - 14px,520px);width:min(100% - 14px,max(200px,100vh - 270px));width:min(100% - 14px,max(200px,100dvh - 270px))}
+#sortear{margin:14px 0 0}#testar{padding:4px}
+/* marcar */
+#telaMarcar:not([hidden]){display:grid;grid-template-columns:1fr 1fr;column-gap:8px;text-align:left}
+#telaMarcar>*{grid-column:1/-1;margin:0}
+#telaMarcar>label{grid-column:auto;font-size:.75rem}
+#telaMarcar input{padding:8px;margin-top:2px;min-width:0}
+#telaMarcar>p{display:none}
+#telaMarcar>p.erro:not(:empty){display:block;font-size:.8rem}
+.mini{width:100%;max-width:max(220px,calc(100vh - 250px));max-width:max(220px,calc(100dvh - 250px));justify-self:center;margin:8px auto!important;gap:min(1vw,4px)}
+.mini button{min-width:0;width:100%;font-size:clamp(.6rem,min(3vw,1.7vh),.85rem)}
+#mSalvar{padding:11px}
+/* participantes: resumo compacto */
+.cartao{padding:6px 2px}.cartao b{font-size:.95rem}.cartao small{font-size:.7rem}
+#telaLista .btn{padding:10px;margin:6px 0}
