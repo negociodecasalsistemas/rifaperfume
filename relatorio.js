@@ -59,17 +59,24 @@ export function imagemRelatorio({ titulo, linhas, resumo }) {
 }
 
 export function imagemRifa({ titulo, preco, status, foto, link }) {
-  const topo = foto ? 580 : 300;
-  const [c, g] = tela(topo + 1220);
+  const topo = foto ? 1060 : 380;
+  const [c, g] = tela(topo + 1180);
   texto(g, titulo, L / 2, 75, 62, COR.txt, "center", 800, 1000);
   if (preco) texto(g, preco + " por número", L / 2, 145, 36, COR.roxo, "center", 700);
-  texto(g, "Sorteio após todos os números serem escolhidos", L / 2, topo - 90, 30, COR.cinza, "center", 400, 1000);
+  texto(g, "Sorteio após todos os números serem escolhidos", L / 2, 200, 30, COR.cinza, "center", 400, 1000);
   if (foto) {
-    const e = Math.min(500 / foto.naturalWidth, 310 / foto.naturalHeight);
+    const e = Math.min(700 / foto.naturalWidth, 640 / foto.naturalHeight);
     const w = foto.naturalWidth * e, h = foto.naturalHeight * e;
-    caixa(g, (L - w) / 2 - 12, 180, w + 24, h + 24, "#fff");
-    g.drawImage(foto, (L - w) / 2, 192, w, h);
+    caixa(g, (L - w) / 2 - 12, 240, w + 24, h + 24, "#fff");
+    g.drawImage(foto, (L - w) / 2, 252, w, h);
   }
+  [["Livre", "#e59a22"], ["Reservado", COR.res], ["Pago", COR.pago]].forEach(([t, cor], i) => {
+    const x = 90 + i * 310, y = topo - 115;
+    caixa(g, x, y - 34, 280, 68, COR.card, 34);
+    g.beginPath(); g.arc(x + 45, y, 18, 0, Math.PI * 2);
+    g.fillStyle = cor; g.fill();
+    texto(g, t, x + 80, y + 2, 34, COR.txt, "left", 700);
+  });
   for (let i = 0; i < 100; i++) {
     const n = String(i).padStart(2, "0"), s = status(n);
     const x = 63 + (i % 10) * 106, y = topo + Math.floor(i / 10) * 106;
@@ -80,14 +87,8 @@ export function imagemRifa({ titulo, preco, status, foto, link }) {
     g.fillStyle = "rgba(255,255,255,.55)"; g.fill();
     texto(g, n, x, y + 2, 34, s ? "#fff" : COR.escuro, "center", 700);
   }
-  [["Livre", "#e59a22"], ["Reservado", COR.res], ["Pago", COR.pago]].forEach(([t, cor], i) => {
-    const x = 250 + i * 240;
-    g.beginPath(); g.arc(x, topo + 1040, 15, 0, Math.PI * 2);
-    g.fillStyle = cor; g.fill();
-    texto(g, t, x + 28, topo + 1042, 30);
-  });
-  texto(g, "Atualizada em " + agora(), L / 2, topo + 1105, 26, COR.cinza, "center");
-  if (link) texto(g, "Escolha o seu: " + link.replace("https://", ""), L / 2, topo + 1165, 34, COR.roxo, "center", 700, 1000);
+  texto(g, "Atualizada em " + agora(), L / 2, topo + 1060, 26, COR.cinza, "center");
+  if (link) texto(g, "Escolha o seu: " + link.replace("https://", ""), L / 2, topo + 1120, 34, COR.roxo, "center", 700, 1000);
   return png(c);
 }
 

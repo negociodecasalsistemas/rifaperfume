@@ -33,7 +33,7 @@ h1{font-size:1.35rem}
 header p{margin:2px 0;font-size:.9rem}
 .legenda{margin:6px 0}
 .aviso{margin:4px 0;font-size:.85rem}
-.grade{grid-template-columns:repeat(10,minmax(0,1fr));gap:min(1vw,6px);max-width:max(260px,calc(100vh - 260px));max-width:max(260px,calc(100dvh - 260px));margin:auto}
+.grade{grid-template-columns:repeat(10,minmax(0,1fr));gap:min(1vw,6px);max-width:max(260px,calc(100vh - 320px));max-width:max(260px,calc(100dvh - 320px));margin:auto}
 .bola{width:100%;min-width:0;padding:0;border-width:1.5px;font-size:clamp(.65rem,min(3.4vw,1.9vh),1.05rem)}
 footer{margin-top:4px}
 footer .link{padding:6px;font-size:.8rem}
@@ -91,3 +91,4 @@ header .regra{font-size:.75rem;color:var(--cor);border:1px solid #e8b24a55;borde
 #confetes i{position:absolute;top:-12px;width:8px;height:14px;animation:cai 2.5s linear 2 forwards;opacity:0}
 @keyframes cai{0%{opacity:1;transform:translateY(0) rotate(0)}100%{opacity:1;transform:translateY(500px) rotate(540deg)}}
 @keyframes surge{0%{transform:scale(0)}70%{transform:scale(1.2)}100%{transform:scale(1)}}
+.capa{display:block;margin:0 auto 4px;height:min(90px,12vh);border-radius:12px;border:1px solid #e8b24a88}

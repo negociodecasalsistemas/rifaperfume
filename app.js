@@ -4,6 +4,7 @@ import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChang
 import { RIFA, firebaseConfig } from "./config.js";
 import { imagemRelatorio, imagemRifa, imagemVitoria } from "./relatorio.js";
 import { criarSorteio } from "./sorteio.js";
+import { FOTO } from "./foto.js";
 
 const app = initializeApp(firebaseConfig);
 const db = getDatabase(app);
@@ -28,7 +29,7 @@ if (RIFA.preco) {
 $("#chave").textContent = RIFA.pix;
 // só aparece se a imagem carregar
 $("#foto").onload = () => ($("#foto").hidden = false);
-if (RIFA.imagem) $("#foto").src = RIFA.imagem;
+$("#foto").src = $("#capa").src = FOTO;
 
 const aviso = (t) => { $("#aviso").textContent = t; $("#aviso").hidden = !t; };
 
@@ -251,16 +252,21 @@ $("#compartilharRifa").onclick = $("#compartilharRifa2").onclick = rifaAtual;
 $("#gerarRelatorio").onclick = () =>
   mostrarPrevia(() => imagemRelatorio({ titulo: RIFA.titulo, ...dados() }), "relatorio.png");
 $("#fecharPrevia").onclick = () => $("#previa").close();
+function baixar() {
+  const a = el("a", "");
+  a.href = $("#previaImg").src;
+  a.download = arquivo.name;
+  document.body.append(a);
+  a.click();
+  a.remove();
+}
+$("#baixarImg").onclick = baixar;
 $("#enviarImg").onclick = async () => {
   if (navigator.canShare?.({ files: [arquivo] })) {
     try { await navigator.share({ files: [arquivo], ...(legenda && { text: legenda }) }); return; }
     catch (e) { if (e.name === "AbortError") return; }
   }
-  // sem compartilhamento no navegador: baixa a imagem
-  const a = el("a", "");
-  a.href = $("#previaImg").src;
-  a.download = arquivo.name;
-  a.click();
+  baixar(); // sem compartilhamento no navegador
 };
 
 // ---------- Sorteio ----------
