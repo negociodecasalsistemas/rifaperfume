@@ -26,3 +26,14 @@ input{width:100%;padding:12px;margin-top:4px;border:1px solid #ccc;border-radius
 .item{background:var(--card);border-radius:12px;padding:12px;margin-bottom:8px}
 .item button{margin:8px 8px 0 0;padding:8px 12px;border-radius:8px;border:1px solid #ccc;background:#fff;cursor:pointer}
 footer{margin-top:28px}
+
+/* os 100 números numa única tela (10 x 10) */
+main{padding:8px}
+h1{font-size:1.35rem}
+header p{margin:2px 0;font-size:.9rem}
+.legenda{margin:6px 0}
+.aviso{margin:4px 0;font-size:.85rem}
+.grade{grid-template-columns:repeat(10,minmax(0,1fr));gap:min(1vw,6px);max-width:max(260px,calc(100vh - 170px));max-width:max(260px,calc(100dvh - 170px));margin:auto}
+.bola{width:100%;min-width:0;padding:0;border-width:1.5px;font-size:clamp(.65rem,min(3.4vw,1.9vh),1.05rem)}
+footer{margin-top:4px}
+footer .link{padding:6px;font-size:.8rem}

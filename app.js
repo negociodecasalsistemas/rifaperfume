@@ -53,7 +53,7 @@ onValue(ref(db, "numeros"), (snap) => {
   if (!carregou && !confirmar) aviso("");
   carregou = true;
   desenharPainel();
-}, () => aviso("Não foi possível carregar. Verifique as regras do banco de dados."));
+}, (e) => { console.error(e); aviso(""); });
 
 // ---------- Reserva ----------
 function abrir(n) {
