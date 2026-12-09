@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rifa do Perfume</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <header>
+    <h1 id="titulo"></h1>
+    <p id="descricao"></p>
+    <p id="preco" class="preco" hidden></p>
+  </header>
+  <div class="legenda">
+    <span><i class="livre"></i>Livre</span>
+    <span><i class="reservado"></i>Reservado</span>
+    <span><i class="pago"></i>Pago</span>
+  </div>
+  <p id="aviso" class="aviso">Carregando números…</p>
+  <div id="grade" class="grade"></div>
+
+  <section id="painel" hidden>
+    <h2>Painel do organizador</h2>
+    <p id="resumo"></p>
+    <div id="lista"></div>
+  </section>
+
+  <footer><button id="login" class="link">Área do organizador</button></footer>
+</main>
+
+<dialog id="modal">
+  <form id="form">
+    <h2>Número <b class="num"></b></h2>
+    <label>Seu nome<input id="nome" required minlength="2" maxlength="60" autocomplete="name"></label>
+    <label>Telefone com DDD<input id="tel" type="tel" required maxlength="16" autocomplete="tel" placeholder="(15) 99999-9999"></label>
+    <p id="erro" class="erro"></p>
+    <button class="btn" id="reservar">Reservar número</button>
+    <button type="button" class="link fechar">Cancelar</button>
+  </form>
+  <div id="sucesso" hidden>
+    <h2>Número <b class="num"></b> reservado!</h2>
+    <p><strong>1.</strong> Pague no Pix<span id="valor"></span>:</p>
+    <div class="pix" id="chave"></div>
+    <button type="button" class="btn sec" id="copiar">Copiar chave Pix</button>
+    <p><strong>2.</strong> Envie sua comanda (obrigatório):</p>
+    <a class="btn zap" id="zap" target="_blank" rel="noopener">Enviar no WhatsApp</a>
+    <button type="button" class="link fechar">Fechar</button>
+  </div>
+</dialog>
+<script type="module" src="app.js"></script>
+</body>
+</html>

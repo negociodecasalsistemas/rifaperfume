@@ -1,0 +1,27 @@
+:root{--bg:#f6f5fb;--card:#fff;--txt:#1e1b2e;--cor:#6d4aff;--res:#ffb020;--pago:#17a866}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--txt);font-family:system-ui,-apple-system,sans-serif}
+main{max-width:640px;margin:auto;padding:24px 16px;text-align:center}
+h1{margin:0;font-size:1.9rem}h2{font-size:1.3rem;margin:8px 0 14px}
+.preco{font-weight:700;color:var(--cor);font-size:1.2rem}
+.legenda{display:flex;gap:16px;justify-content:center;margin:18px 0;font-size:.85rem}
+.legenda i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:5px}
+i.livre{background:#fff;border:2px solid var(--cor)}i.reservado{background:var(--res)}i.pago{background:var(--pago)}
+.grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:10px}
+.bola{aspect-ratio:1;border-radius:50%;border:2px solid var(--cor);background:radial-gradient(circle at 30% 30%,#fff 40%,#e9e4ff);font-weight:700;font-size:1.05rem;color:var(--txt);cursor:pointer;box-shadow:0 3px 8px #6d4aff22;transition:transform .15s}
+.bola:hover:not(:disabled){transform:scale(1.1);background:var(--cor);color:#fff}
+.bola.reservado,.bola.pago{color:#fff;cursor:default;box-shadow:none}
+.bola.reservado{background:var(--res);border-color:var(--res)}.bola.pago{background:var(--pago);border-color:var(--pago)}
+dialog{border:0;border-radius:20px;padding:24px;width:min(92vw,360px);text-align:center;color:var(--txt)}
+dialog::backdrop{background:#0008}
+label{display:block;text-align:left;font-size:.85rem;margin-bottom:12px}
+input{width:100%;padding:12px;margin-top:4px;border:1px solid #ccc;border-radius:10px;font-size:1rem}
+.btn{display:block;width:100%;padding:13px;border:0;border-radius:12px;background:var(--cor);color:#fff;font-size:1rem;font-weight:700;cursor:pointer;text-decoration:none;margin:8px 0}
+.btn.sec{background:#e9e4ff;color:var(--cor)}.btn.zap{background:#128c4b}.btn:disabled{opacity:.6}
+.link{background:none;border:0;color:#77738a;text-decoration:underline;cursor:pointer;padding:10px}
+.pix{border:2px dashed var(--cor);border-radius:12px;padding:12px;font-size:1.4rem;font-weight:700;user-select:all}
+.erro{color:#c62828;font-size:.9rem}.aviso{font-weight:600}
+#painel{margin-top:32px;text-align:left}
+.item{background:var(--card);border-radius:12px;padding:12px;margin-bottom:8px}
+.item button{margin:8px 8px 0 0;padding:8px 12px;border-radius:8px;border:1px solid #ccc;background:#fff;cursor:pointer}
+footer{margin-top:28px}
