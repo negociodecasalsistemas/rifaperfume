@@ -97,17 +97,18 @@ export async function imagemRifa({ titulo, preco, status, foto, link, sorteio })
     g.font = `400 ${tam}px Georgia, "Times New Roman", serif`;
     g.fillStyle = cor; g.textAlign = alinhar; g.fillText(t, x, y, max);
   };
-  let x0 = L / 2, alinhar = "center", max = 900;
+  let x0 = L / 2, max = 900;
+  const alinhar = "center";
   if (foto) {
     const h = 210, w = h * foto.naturalWidth / foto.naturalHeight;
     g.drawImage(foto, 110, 30, w, h);
-    x0 = 110 + w + 40; alinhar = "left"; max = 780 - x0;
+    x0 = (110 + w + 799) / 2; max = 799 - (110 + w) - 40; // centro entre a foto e o QR
   }
   serifa(titulo, x0, 70, 58, COR.txt, alinhar, max);
   serifa(preco ? preco + " por número" : "", x0, 134, 38, COR.roxo, alinhar, max);
   texto(g, "Sorteio: " + sorteio, x0, 182, 28, COR.txt, alinhar, 400, max);
   [["Livre", false], ["Reservado", true]].forEach(([t, cheia], i) => {
-    const x = (foto ? x0 : 390) + i * 160;
+    const x = x0 - 148 + i * 160;
     bolinha(g, x + 13, 224, 13, cheia);
     texto(g, t, x + 36, 225, 22, COR.cinza);
   });
