@@ -143,3 +143,7 @@ i.livre{border-color:#fff}
 .bola.marcado,.bola.marcado:hover{box-shadow:0 0 0 3px var(--cor),0 0 12px #ffd873}
 .mini button:not(:disabled):not(.marcado){background:#fff;color:#2a1704}
 .mini button:disabled{background:#e59a22;border-color:#e59a22;color:#2a1704;opacity:1}
+
+/* números sempre iguais: sem pulsar nem aumentar (isso mudava o desenho do texto após selecionar) */
+.bola,.bola:hover:not(:disabled){animation:none;transform:none;transition:none}
+.bola:active:not(:disabled){transform:scale(.92)}
