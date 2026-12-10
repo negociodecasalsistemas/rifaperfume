@@ -73,7 +73,25 @@ function bolinha(g, x, y, r, cheia) {
   g.fillStyle = cheia ? "rgba(255,255,255,.75)" : "#fff"; g.fill();
 }
 
-export function imagemRifa({ titulo, preco, status, foto, link, sorteio }) {
+// QR code do site; se a biblioteca não carregar, a imagem sai sem ele
+async function qrcode(g, link, x, y, lado) {
+  try {
+    const { default: criar } = await import("https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/+esm");
+    const qr = criar(0, "M");
+    qr.addData(link); qr.make();
+    const n = qr.getModuleCount(), m = Math.floor((lado * ESCALA) / (n + 4)) / ESCALA; // módulos em pixels inteiros
+    const ini = (lado - n * m) / 2;
+    caixa(g, x, y, lado, lado, "#fff", 14);
+    g.fillStyle = "#1c0f02";
+    for (let l = 0; l < n; l++)
+      for (let k = 0; k < n; k++)
+        if (qr.isDark(l, k)) g.fillRect(x + Math.round((ini + k * m) * ESCALA) / ESCALA, y + Math.round((ini + l * m) * ESCALA) / ESCALA, m, m);
+  } catch (e) {
+    console.error(e);
+  }
+}
+
+export async function imagemRifa({ titulo, preco, status, foto, link, sorteio }) {
   const [c, g] = tela();
   const serifa = (t, x, y, tam, cor, alinhar, max) => {
     g.font = `400 ${tam}px Georgia, "Times New Roman", serif`;
@@ -83,7 +101,7 @@ export function imagemRifa({ titulo, preco, status, foto, link, sorteio }) {
   if (foto) {
     const h = 210, w = h * foto.naturalWidth / foto.naturalHeight;
     g.drawImage(foto, 110, 30, w, h);
-    x0 = 110 + w + 40; alinhar = "left"; max = 970 - x0;
+    x0 = 110 + w + 40; alinhar = "left"; max = 780 - x0;
   }
   serifa(titulo, x0, 70, 58, COR.txt, alinhar, max);
   serifa(preco ? preco + " por número" : "", x0, 134, 38, COR.roxo, alinhar, max);
@@ -101,6 +119,10 @@ export function imagemRifa({ titulo, preco, status, foto, link, sorteio }) {
   }
   if (link) texto(g, "Escolha o seu: " + link.replace("https://", "").replace(/\/$/, ""), L / 2, 1028, 26, COR.roxo, "center", 600, 1020);
   texto(g, "Atualizada em " + agora(), L / 2, 1061, 18, COR.cinza, "center");
+  if (link) {
+    texto(g, "Acesse", 889, 41, 22, COR.txt, "center", 700, 180);
+    await qrcode(g, link, 799, 60, 180);
+  }
   return png(c);
 }
 
