@@ -63,12 +63,16 @@ export function imagemRelatorio({ titulo, linhas, resumo }) {
   return png(c);
 }
 
+// cores da imagem da rifa (fundo claro)
+const CLARO = { fundo: "#f3ede2", txt: "#2a1d12", ouro: "#8a5708", cinza: "#66584a", borda: "#8f7a5e" };
+
 // bolinha: branca quando livre, âmbar com líquido e brilho quando confirmada
 function bolinha(g, x, y, r, cheia) {
   const cor = g.createRadialGradient(x, y + r * 0.7, 0, x, y + r * 0.7, r * 1.8);
   (cheia ? [[0, "#ffd873"], [0.5, "#e59a22"], [1, "#8a4a0c"]] : [[0, "#ffffff"], [0.6, "#fbf7f0"], [1, "#ddd3c4"]])
     .forEach(([p, v]) => cor.addColorStop(p, v));
   g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fillStyle = cor; g.fill();
+  if (!cheia) { g.lineWidth = r * 0.08; g.strokeStyle = CLARO.borda; g.stroke(); } // contorno separa do fundo claro
   g.beginPath(); g.ellipse(x - r * 0.36, y - r * 0.55, r * 0.28, r * 0.16, -0.6, 0, Math.PI * 2);
   g.fillStyle = cheia ? "rgba(255,255,255,.75)" : "#fff"; g.fill();
 }
@@ -93,6 +97,7 @@ async function qrcode(g, link, x, y, lado) {
 
 export async function imagemRifa({ titulo, preco, status, foto, link, sorteio }) {
   const [c, g] = tela();
+  g.fillStyle = CLARO.fundo; g.fillRect(0, 0, L, L);
   const serifa = (t, x, y, tam, cor, alinhar, max) => {
     g.font = `400 ${tam}px Georgia, "Times New Roman", serif`;
     g.fillStyle = cor; g.textAlign = alinhar; g.fillText(t, x, y, max);
@@ -104,13 +109,13 @@ export async function imagemRifa({ titulo, preco, status, foto, link, sorteio })
     g.drawImage(foto, 110, 30, w, h);
     x0 = (110 + w + 799) / 2; max = 799 - (110 + w) - 40; // centro entre a foto e o QR
   }
-  serifa(titulo, x0, 70, 58, COR.txt, alinhar, max);
-  serifa(preco ? preco + " por número" : "", x0, 134, 38, COR.roxo, alinhar, max);
-  texto(g, "Sorteio: " + sorteio, x0, 182, 28, COR.txt, alinhar, 400, max);
+  serifa(titulo, x0, 70, 58, CLARO.txt, alinhar, max);
+  serifa(preco ? preco + " por número" : "", x0, 134, 38, CLARO.ouro, alinhar, max);
+  texto(g, "Sorteio: " + sorteio, x0, 182, 28, CLARO.txt, alinhar, 400, max);
   [["Livre", false], ["Reservado", true]].forEach(([t, cheia], i) => {
     const x = x0 - 148 + i * 160;
     bolinha(g, x + 13, 224, 13, cheia);
-    texto(g, t, x + 36, 225, 22, COR.cinza);
+    texto(g, t, x + 36, 225, 22, CLARO.cinza);
   });
   for (let i = 0; i < 100; i++) {
     const n = String(i).padStart(2, "0"), cheia = status(n) === "pago";
@@ -118,11 +123,12 @@ export async function imagemRifa({ titulo, preco, status, foto, link, sorteio })
     bolinha(g, x, y, 34, cheia);
     texto(g, n, x, y + 3, 29, "#2a1704", "center", 700);
   }
-  if (link) texto(g, "Escolha o seu: " + link.replace("https://", "").replace(/\/$/, ""), L / 2, 1028, 26, COR.roxo, "center", 600, 1020);
-  texto(g, "Atualizada em " + agora(), L / 2, 1061, 18, COR.cinza, "center");
+  if (link) texto(g, "Escolha o seu: " + link.replace("https://", "").replace(/\/$/, ""), L / 2, 1028, 26, CLARO.ouro, "center", 600, 1020);
+  texto(g, "Atualizada em " + agora(), L / 2, 1061, 18, CLARO.cinza, "center");
   if (link) {
-    texto(g, "Acesse", 889, 41, 22, COR.txt, "center", 700, 180);
+    texto(g, "Acesse", 889, 41, 22, CLARO.txt, "center", 700, 180);
     await qrcode(g, link, 799, 60, 180);
+    g.lineWidth = 2; g.strokeStyle = CLARO.borda; g.beginPath(); g.roundRect(799, 60, 180, 180, 14); g.stroke();
   }
   return png(c);
 }
