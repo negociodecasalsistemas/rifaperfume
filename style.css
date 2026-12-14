@@ -155,3 +155,16 @@ body.claro .link{color:#66584a}
 body.claro header .regra,body.claro .capa{border-color:#8f7a5e}
 body.claro .bola:not(.reservado),body.claro i.livre{box-shadow:0 0 0 1.5px #8f7a5e}
 body.claro .bola.marcado{box-shadow:0 0 0 3px var(--cor),0 0 12px #e59a22}
+
+/* janela do pedido: cabe inteira na tela do celular, sem barra de rolagem */
+#modal{padding:14px 18px;max-height:calc(100vh - 12px);max-height:calc(100dvh - 12px)}
+#modal .foto{height:min(150px,20vh);height:min(150px,20dvh)}
+#modal h2{margin:6px 0 2px;font-size:1.15rem}
+#modal p{margin:6px 0}
+#modal .valor-destaque{margin:0 0 6px;font-size:1.2rem}
+#modal label{margin-bottom:6px;font-size:.8rem}
+#modal input{padding:9px 12px;margin-top:2px}
+#modal .btn{padding:11px;margin:6px 0}
+#modal .link{padding:4px 10px}
+#modal .pix{padding:8px;font-size:1.25rem}
+@media (max-height:520px){#modal .foto{display:none}}

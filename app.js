@@ -92,6 +92,12 @@ function atualizarSelecao() {
   $("#continuar").textContent = `Continuar · ${plural(q)} · ${reais(q)} →`;
 }
 
+// depois do pedido, a janela só fecha quando a pessoa tocar em "Enviar no WhatsApp"
+let faltaEnviar = false;
+$("#zap").addEventListener("click", () => { faltaEnviar = false; $("#concluir").hidden = false; });
+$("#modal").addEventListener("cancel", (e) => faltaEnviar && e.preventDefault()); // tecla Esc / voltar
+$("#modal").addEventListener("close", () => faltaEnviar && $("#modal").showModal());
+
 function abrir() {
   escolhidos = [...selecionados].sort();
   document.querySelectorAll(".num").forEach((e) => (e.textContent = escolhidos.join(", ")));
@@ -143,6 +149,8 @@ $("#form").onsubmit = async (e) => {
     $("#zap").href = `https://wa.me/${RIFA.whatsapp}?text=${encodeURIComponent(msg)}`;
     $("#form").hidden = true;
     $("#sucesso").hidden = false;
+    $("#concluir").hidden = true;
+    faltaEnviar = true;
     $("#form").reset();
     selecionados.clear();
     atualizarSelecao();
