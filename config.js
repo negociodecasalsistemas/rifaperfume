@@ -7,7 +7,7 @@ export const RIFA = {
   dataSorteio: "2026-12-19",   // a partir desse dia o botão Sortear é liberado
   whatsapp: "5515997083366",
   pix: "15997083366",
-  admins: ["chicoparaiba1210@gmail.com", "excellentservices.excel@gmail.com"] // se mudar, mude também em database.rules.json
+  admins: ["chicoparaiba1210@hotmail.com", "excellentservices.excel@gmail.com"] // se mudar, mude também em database.rules.json
 };
 
 export const firebaseConfig = {

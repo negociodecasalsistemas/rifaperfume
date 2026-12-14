@@ -1,6 +1,6 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js";
 import { getDatabase, ref, onValue, update, get } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-database.js";
-import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js";
+import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, sendEmailVerification, sendPasswordResetEmail } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js";
 import { RIFA, firebaseConfig } from "./config.js";
 import { imagemRelatorio, imagemRifa, imagemVitoria } from "./relatorio.js";
 import { criarSorteio } from "./sorteio.js";
@@ -122,7 +122,7 @@ $("#form").onsubmit = async (e) => {
     const msg = [
       `🎟️ *${RIFA.titulo.toUpperCase()}*`,
       linha,
-      `🔢 *Números (${nums.length}):* ${nums.join(", ")}`,
+      `🔢 *Números:* ${nums.join(", ")}`,
       `👤 *Nome:* ${nome}`,
       `📱 *WhatsApp:* ${fone(telefone)}`,
       `💰 *Valor total:* ${reais(nums.length)}`,
@@ -175,6 +175,61 @@ const el = (tag, classe, t) => {
 const entrar = () => signInWithPopup(auth, new GoogleAuthProvider())
   .catch((e) => aviso("Falha no login: " + e.code + ". Abra o link no Chrome ou Safari."));
 $("#login").onclick = entrar;
+
+// ---------- Login com e-mail e senha ----------
+const ERROS = {
+  "auth/invalid-credential": "E-mail ou senha incorretos.",
+  "auth/wrong-password": "E-mail ou senha incorretos.",
+  "auth/user-not-found": "E-mail ou senha incorretos.",
+  "auth/invalid-email": "E-mail inválido.",
+  "auth/email-already-in-use": "Esse e-mail já tem conta. Use \"Esqueci minha senha\" para criar uma nova senha.",
+  "auth/weak-password": "A senha precisa ter pelo menos 6 caracteres.",
+  "auth/too-many-requests": "Muitas tentativas. Aguarde alguns minutos.",
+  "auth/operation-not-allowed": "O login por e-mail e senha ainda não foi ativado no Firebase."
+};
+const falha = (e) => aviso(ERROS[e.code] || "Falha no login: " + e.code);
+const emailDigitado = () => $("#email").value.trim().toLowerCase();
+const VERIFIQUE = "Enviamos um link de confirmação para o seu e-mail (olhe também o lixo eletrônico). Toque no link e depois entre novamente aqui.";
+
+$("#formLogin").onsubmit = async (e) => {
+  e.preventDefault();
+  aviso("Entrando…");
+  try {
+    const { user } = await signInWithEmailAndPassword(auth, emailDigitado(), $("#senha").value);
+    if (!user.emailVerified && RIFA.admins.includes(user.email)) {
+      await sendEmailVerification(user);
+      await signOut(auth);
+      aviso(VERIFIQUE);
+    }
+  } catch (err) { falha(err); }
+};
+
+$("#criarSenha").onclick = async () => {
+  const email = emailDigitado(), senha = $("#senha").value;
+  if (!RIFA.admins.includes(email)) return aviso("Digite o e-mail do organizador.");
+  if (senha.length < 6) return aviso("Digite a senha que deseja criar (mínimo 6 caracteres).");
+  try {
+    const { user } = await createUserWithEmailAndPassword(auth, email, senha);
+    await sendEmailVerification(user);
+    await signOut(auth);
+    aviso(VERIFIQUE);
+  } catch (err) { falha(err); }
+};
+
+$("#esqueci").onclick = async () => {
+  const email = emailDigitado();
+  if (!RIFA.admins.includes(email)) return aviso("Digite o e-mail do organizador.");
+  try {
+    await sendPasswordResetEmail(auth, email);
+    aviso("Se essa conta existir, você receberá um e-mail para criar uma nova senha (olhe também o lixo eletrônico).");
+  } catch (err) { falha(err); }
+};
+
+$("#verSenha").onclick = () => {
+  const oculta = $("#senha").type === "password";
+  $("#senha").type = oculta ? "text" : "password";
+  $("#verSenha").textContent = oculta ? "Ocultar senha" : "Mostrar senha";
+};
 $("#sair").onclick = () => signOut(auth).then(() => location.reload());
 
 if (rotaAdmin) {
@@ -183,14 +238,15 @@ if (rotaAdmin) {
   aviso("Área restrita ao organizador.");
 
   onAuthStateChanged(auth, async (user) => {
-    admin = !!user && RIFA.admins.includes(user.email);
+    admin = !!user && user.emailVerified && RIFA.admins.includes(user.email);
+    if (admin) $("#formLogin").reset();
     $("#acoes").hidden = admin;
     $("#painel").hidden = !admin;
     $("#login").textContent = user ? "Entrar com outra conta" : "Entrar com Google";
     pararPedidos?.();
     pararPedidos = null;
     pedidos = {};
-    if (user && !admin) aviso("Essa conta não tem permissão.");
+    if (user && !admin) aviso(RIFA.admins.includes(user.email) ? "Confirme seu e-mail: preencha e-mail e senha e toque em Entrar." : "Essa conta não tem permissão.");
     if (!admin) return;
     aviso("");
     pararPedidos = onValue(ref(db, "pedidos"), (s) => { pedidos = s.val() || {}; desenharPainel(); });

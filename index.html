@@ -29,7 +29,17 @@
   <button type="button" id="continuar" class="flutuante" hidden></button>
 
   <div id="acoes" hidden>
-    <button id="login" class="btn">Entrar com Google</button>
+    <h2>Login do organizador</h2>
+    <form id="formLogin">
+      <label>E-mail<input id="email" type="email" required autocomplete="username" autocapitalize="none" placeholder="seu@email.com"></label>
+      <label>Senha<input id="senha" type="password" required minlength="6" autocomplete="current-password" placeholder="mínimo 6 caracteres"></label>
+      <button type="button" class="link" id="verSenha">Mostrar senha</button>
+      <button class="btn">Entrar</button>
+      <button type="button" class="btn sec" id="criarSenha">Primeiro acesso: criar senha</button>
+      <button type="button" class="link" id="esqueci">Esqueci minha senha</button>
+    </form>
+    <p>ou</p>
+    <button id="login" class="btn sec">Entrar com Google</button>
   </div>
 
   <section id="painel" hidden>

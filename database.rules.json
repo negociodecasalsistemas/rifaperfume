@@ -2,7 +2,7 @@
   "rules": {
     "numeros": {
       ".read": true,
-      ".write": "auth != null && auth.token.email_verified === true && (auth.token.email === 'chicoparaiba1210@gmail.com' || auth.token.email === 'excellentservices.excel@gmail.com')",
+      ".write": "auth != null && auth.token.email_verified === true && (auth.token.email === 'chicoparaiba1210@hotmail.com' || auth.token.email === 'excellentservices.excel@gmail.com')",
       "$n": {
         ".validate": "$n.matches(/^n[0-9]{2}$/) && newData.hasChildren(['status','ts','pedido'])",
         "status": {
@@ -20,8 +20,8 @@
       }
     },
     "pedidos": {
-      ".read": "auth != null && auth.token.email_verified === true && (auth.token.email === 'chicoparaiba1210@gmail.com' || auth.token.email === 'excellentservices.excel@gmail.com')",
-      ".write": "auth != null && auth.token.email_verified === true && (auth.token.email === 'chicoparaiba1210@gmail.com' || auth.token.email === 'excellentservices.excel@gmail.com')",
+      ".read": "auth != null && auth.token.email_verified === true && (auth.token.email === 'chicoparaiba1210@hotmail.com' || auth.token.email === 'excellentservices.excel@gmail.com')",
+      ".write": "auth != null && auth.token.email_verified === true && (auth.token.email === 'chicoparaiba1210@hotmail.com' || auth.token.email === 'excellentservices.excel@gmail.com')",
       "$id": {
         ".write": "!data.exists() && newData.exists() && root.child('numeros/n' + newData.child('n').val() + '/status').val() !== 'pago'",
         ".validate": "newData.hasChildren(['n','nome','telefone','token','ts']) && $id === newData.child('token').val() + '_' + newData.child('n').val()",
