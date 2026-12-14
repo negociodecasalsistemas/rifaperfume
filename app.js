@@ -18,6 +18,10 @@ let mini = null, sorteio = null, numeros = {}, pedidos = {}, escolhidos = [], ad
 const params = new URLSearchParams(location.search);
 // área do organizador só existe no endereço /organizador
 const rotaAdmin = location.pathname.replace(/\/$/, "") === "/organizador";
+if (!rotaAdmin) { // tela inicial com fundo claro
+  document.body.classList.add("claro");
+  document.querySelector('meta[name="theme-color"]').content = "#f3ede2";
+}
 if (!rotaAdmin && params.has("confirmar")) location.replace("/organizador" + location.search); // links antigos
 let confirmar = rotaAdmin && params.get("c")
   ? { n: params.get("confirmar"), token: params.get("c") } : null;

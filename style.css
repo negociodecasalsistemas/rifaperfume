@@ -147,3 +147,11 @@ i.livre{border-color:#fff}
 /* números sempre iguais: sem pulsar nem aumentar (isso mudava o desenho do texto após selecionar) */
 .bola,.bola:hover:not(:disabled){animation:none;transform:none;transition:none}
 .bola:active:not(:disabled){transform:scale(.92)}
+
+/* tela inicial clara (mesmas cores da imagem da rifa); organizador e janelas continuam escuros */
+body.claro{background:#f3ede2;color-scheme:light}
+body.claro main{--txt:#2a1d12;--cor:#8a5708;color:var(--txt)}
+body.claro .link{color:#66584a}
+body.claro header .regra,body.claro .capa{border-color:#8f7a5e}
+body.claro .bola:not(.reservado),body.claro i.livre{box-shadow:0 0 0 1.5px #8f7a5e}
+body.claro .bola.marcado{box-shadow:0 0 0 3px var(--cor),0 0 12px #e59a22}
