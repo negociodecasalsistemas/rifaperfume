@@ -18,10 +18,15 @@ let mini = null, sorteio = null, numeros = {}, pedidos = {}, escolhidos = [], ad
 const params = new URLSearchParams(location.search);
 // área do organizador só existe no endereço /organizador
 const rotaAdmin = location.pathname.replace(/\/$/, "") === "/organizador";
-if (!rotaAdmin) { // tela inicial com fundo claro
-  document.body.classList.add("claro");
-  document.querySelector('meta[name="theme-color"]').content = "#f3ede2";
-}
+// a tela inicial sempre abre escura; o botão troca para o tema claro
+document.querySelector("#tema").onclick = () => {
+  const claro = document.body.classList.toggle("claro");
+  document.querySelector('meta[name="theme-color"]').content = claro ? "#f3ede2" : "#2b2522";
+  const botao = document.querySelector("#tema");
+  botao.textContent = claro ? "🌙" : "☀️";
+  botao.title = claro ? "Usar tema escuro" : "Usar tema claro";
+  botao.setAttribute("aria-label", botao.title);
+};
 if (!rotaAdmin && params.has("confirmar")) location.replace("/organizador" + location.search); // links antigos
 let confirmar = rotaAdmin && params.get("c")
   ? { n: params.get("confirmar"), token: params.get("c") } : null;
