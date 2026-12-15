@@ -1,6 +1,7 @@
 // Roleta do sorteio (área do organizador)
 const $ = (s) => document.querySelector(s);
-const CORES = ["#e8b24a", "#7a4a12", "#f6d27c", "#4a3320"];
+const CORES = ["#2b211b", "#ecd193", "#4a3322", "#f7e8bf"];
+const BRONZE = "#9a6a26";
 
 // número aleatório sem viés
 function aleatorio(max) {
@@ -10,21 +11,49 @@ function aleatorio(max) {
 }
 
 function desenhar(lista) {
-  const c = $("#roleta"), g = c.getContext("2d"), r = c.width / 2, a = (Math.PI * 2) / lista.length;
+  const c = $("#roleta"), g = c.getContext("2d"), R = c.width / 2, n = lista.length, a = (Math.PI * 2) / n;
+  const aro = R * 0.085, rf = R - aro, rc = R * 0.15; // raio das fatias e do miolo
   g.clearRect(0, 0, c.width, c.height);
-  lista.forEach((n, i) => {
+
+  // aro dourado com bolinhas de luz
+  const ouro = g.createLinearGradient(0, 0, c.width, c.height);
+  [[0, "#fff0bd"], [0.35, "#d9a441"], [0.6, "#8f5a14"], [1, "#f4cf7a"]].forEach(([p, v]) => ouro.addColorStop(p, v));
+  g.beginPath(); g.arc(R, R, R - 2, 0, Math.PI * 2); g.fillStyle = ouro; g.fill();
+  g.beginPath(); g.arc(R, R, rf + 3, 0, Math.PI * 2); g.fillStyle = "#1b1410"; g.fill();
+  const luzes = Math.max(24, Math.min(n * 2, 72));
+  for (let i = 0; i < luzes; i++) {
+    const ang = (i / luzes) * Math.PI * 2, x = R + Math.cos(ang) * (R - aro / 2 - 1), y = R + Math.sin(ang) * (R - aro / 2 - 1);
+    g.beginPath(); g.arc(x, y, aro * 0.17, 0, Math.PI * 2); g.fillStyle = "#fff6d6"; g.shadowColor = "#fff0b0"; g.shadowBlur = 8; g.fill();
+  }
+  g.shadowBlur = 0;
+
+  // fatias
+  lista.forEach((num, i) => {
     const ini = -Math.PI / 2 + i * a;
-    // evita duas fatias vizinhas da mesma cor no fim da volta
-    const cor = i === lista.length - 1 && i % CORES.length === 0 ? 1 : i % CORES.length;
-    g.beginPath(); g.moveTo(r, r); g.arc(r, r, r - 4, ini, ini + a); g.closePath();
-    g.fillStyle = CORES[cor]; g.fill();
-    g.save(); g.translate(r, r); g.rotate(ini + a / 2);
-    g.fillStyle = cor % 2 ? "#fff3d6" : "#2a1704";
-    g.font = `800 ${lista.length > 60 ? 19 : 28}px system-ui, sans-serif`;
+    const cor = n % 2 && i === n - 1 ? BRONZE : CORES[i % CORES.length]; // evita vizinhas iguais no fim da volta
+    const claro = cor === CORES[1] || cor === CORES[3];
+    g.beginPath(); g.moveTo(R, R); g.arc(R, R, rf, ini, ini + a); g.closePath();
+    g.fillStyle = cor; g.fill();
+    g.strokeStyle = "rgba(232,178,74,.55)"; g.lineWidth = 1.5; g.stroke();
+    g.save(); g.translate(R, R); g.rotate(ini + a / 2);
+    g.fillStyle = claro ? "#2a1704" : "#fbeccb";
+    g.font = `800 ${n > 70 ? 17 : n > 40 ? 22 : 30}px system-ui, -apple-system, Roboto, sans-serif`;
     g.textAlign = "right"; g.textBaseline = "middle";
-    g.fillText(n, r - 14, 0);
+    g.fillText(num, rf - 16, 0);
     g.restore();
   });
+
+  // profundidade: escurece de leve para as bordas e clareia perto do miolo
+  const sombra = g.createRadialGradient(R, R, rc, R, R, rf);
+  sombra.addColorStop(0, "rgba(0,0,0,.35)"); sombra.addColorStop(0.35, "rgba(0,0,0,0)"); sombra.addColorStop(1, "rgba(0,0,0,.22)");
+  g.beginPath(); g.arc(R, R, rf, 0, Math.PI * 2); g.fillStyle = sombra; g.fill();
+
+  // miolo dourado
+  g.beginPath(); g.arc(R, R, rc + 8, 0, Math.PI * 2); g.fillStyle = "#1b1410"; g.fill();
+  const miolo = g.createRadialGradient(R - rc * 0.3, R - rc * 0.35, 2, R, R, rc);
+  [[0, "#fff6d2"], [0.55, "#e1ad4a"], [1, "#8f5a14"]].forEach(([p, v]) => miolo.addColorStop(p, v));
+  g.beginPath(); g.arc(R, R, rc, 0, Math.PI * 2); g.fillStyle = miolo; g.fill();
+  g.beginPath(); g.arc(R, R, rc * 0.32, 0, Math.PI * 2); g.fillStyle = "#2b211b"; g.fill();
 }
 
 function confetes() {
