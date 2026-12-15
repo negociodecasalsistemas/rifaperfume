@@ -170,10 +170,10 @@ body.claro .bola.marcado{box-shadow:0 0 0 3px var(--cor),0 0 12px #e59a22}
 #modal .pix{padding:8px;font-size:1.25rem}
 @media (max-height:520px){#modal .foto{display:none}}
 
-/* lista de participantes: WhatsApp na frente; a edição mantém o mesmo layout */
-.item{display:flex;gap:12px;align-items:flex-start}
+/* lista de participantes: WhatsApp no canto direito; a edição mantém o mesmo layout */
+.item{display:flex;gap:12px;align-items:center}
 .item .info{flex:1;min-width:0}
 .zapLink{flex:none;display:flex;align-items:center;justify-content:center;width:42px;height:42px;border-radius:50%;background:#25d366;box-shadow:0 2px 6px #0006}
 .zapLink:hover{filter:brightness(1.1)}
-.ed{font:inherit;color:inherit;background:transparent;border:0;border-radius:3px;padding:0;margin:0;line-height:inherit;min-width:2ch;max-width:100%;box-shadow:0 1px 0 #e8b24a99;field-sizing:content}
-.ed:focus{outline:0;background:#e8b24a26;box-shadow:0 1px 0 #e8b24a}
+.item input.ed{display:inline;width:auto;min-width:2ch;max-width:100%;margin:0;padding:0;border:0;border-radius:3px;background:transparent;color:inherit;font:inherit;line-height:inherit;vertical-align:baseline;box-shadow:0 1px 0 #e8b24a99}
+.item input.ed:focus{outline:0;background:#e8b24a26;box-shadow:0 1px 0 #e8b24a}

@@ -328,18 +328,13 @@ $("#editar").onclick = () => {
   $("#editar").textContent = editando ? "Concluir edição" : "Editar";
   desenharPainel();
 };
-// salva nome e/ou telefone do pedido ali mesmo (o número da rifa não muda)
-async function salvarEdicao({ id, nome, telefone }, novoNome, novoTel) {
+// salva o nome do pedido ali mesmo (número da rifa e telefone não mudam)
+async function salvarEdicao({ id, nome }, novoNome) {
   novoNome = novoNome.trim();
-  const tel = novoTel.replace(/\D/g, "");
   if (novoNome.length < 2 || novoNome.length > 60) return aviso("O nome precisa ter de 2 a 60 letras.");
-  if (!/^\d{10,11}$/.test(tel)) return aviso("Telefone com DDD, 10 ou 11 números.");
-  const mudou = {};
-  if (novoNome !== nome) mudou.nome = novoNome;
-  if (tel !== telefone.replace(/\D/g, "")) mudou.telefone = tel;
-  if (!Object.keys(mudou).length) return;
+  if (novoNome === nome) return;
   aviso("");
-  await update(ref(db, "pedidos/" + id), mudou);
+  await update(ref(db, "pedidos/" + id), { nome: novoNome });
 }
 
 function desenharPainel() {
@@ -370,21 +365,15 @@ function desenharPainel() {
     // mesma linha com ou sem edição: no modo editar, nome e telefone viram campos no próprio lugar
     const linha = el("div", "linha");
     if (editando) {
-      const campo = (valor, tipo, rotulo, max) => {
-        const c = el("input", "ed");
-        c.value = valor; c.type = tipo; c.maxLength = max; c.size = Math.max(valor.length, 2);
-        c.setAttribute("aria-label", rotulo);
-        c.oninput = () => (c.size = Math.max(c.value.length, 2));
-        c.onkeydown = (e) => { if (e.key === "Enter") c.blur(); };
-        c.onfocus = () => c.select();
-        c.onblur = () => setTimeout(() => listaAdiada && desenharPainel(), 0);
-        return c;
-      };
-      const campoNome = campo(nome, "text", "Nome", 60), campoTel = campo(telefone, "tel", "Telefone", 16);
-      const salvar = () => salvarEdicao({ id, nome, telefone }, campoNome.value, campoTel.value)
-        .catch(() => aviso("Não foi possível salvar."));
-      campoNome.onchange = campoTel.onchange = salvar;
-      linha.append(`${n} · `, campoNome, " · ", campoTel);
+      const c = el("input", "ed");
+      c.value = nome; c.type = "text"; c.maxLength = 60; c.size = Math.max(nome.length, 2);
+      c.setAttribute("aria-label", "Nome");
+      c.oninput = () => (c.size = Math.max(c.value.length, 2));
+      c.onkeydown = (e) => { if (e.key === "Enter") c.blur(); };
+      c.onfocus = () => c.select();
+      c.onblur = () => setTimeout(() => listaAdiada && desenharPainel(), 0);
+      c.onchange = () => salvarEdicao({ id, nome }, c.value).catch(() => aviso("Não foi possível salvar."));
+      linha.append(`${n} · `, c, ` · ${telefone}`);
     } else linha.textContent = `${n} · ${nome} · ${telefone}`;
     info.append(linha,
       el("span", "selo " + (pago ? "pago" : "pendente"), pago ? "Reservado" : ocupado ? "Número já ocupado" : "Aguardando Pix"));
@@ -398,7 +387,7 @@ function desenharPainel() {
       if (confirm(pago ? `Liberar o número ${n}?` : `Excluir o pedido de ${nome}?`))
         await update(ref(db), { [`pedidos/${id}`]: null, ...(pago && { [`numeros/n${n}`]: null }) });
     });
-    div.append(zap, info);
+    div.append(info, zap);
     return div;
   }));
 }
