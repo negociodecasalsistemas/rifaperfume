@@ -325,26 +325,18 @@ $("#editar").onclick = () => {
   $("#editar").textContent = editando ? "Concluir edição" : "Editar";
   desenharPainel();
 };
-// salva nome e/ou número do pedido ali mesmo; se o número mudar, o pedido ganha novo id (token_número)
-async function salvarEdicao({ id, n, nome, pago }, novoN, novoNome) {
+// salva nome e/ou telefone do pedido ali mesmo (o número da rifa não muda)
+async function salvarEdicao({ id, nome, telefone }, novoNome, novoTel) {
   novoNome = novoNome.trim();
-  novoN = novoN.trim().padStart(2, "0");
+  const tel = novoTel.replace(/\D/g, "");
   if (novoNome.length < 2 || novoNome.length > 60) return aviso("O nome precisa ter de 2 a 60 letras.");
-  if (!/^\d{2}$/.test(novoN)) return aviso("O número precisa estar entre 00 e 99.");
-  if (novoN === n && novoNome === nome) return;
+  if (!/^\d{10,11}$/.test(tel)) return aviso("Telefone com DDD, 10 ou 11 números.");
+  const mudou = {};
+  if (novoNome !== nome) mudou.nome = novoNome;
+  if (tel !== telefone.replace(/\D/g, "")) mudou.telefone = tel;
+  if (!Object.keys(mudou).length) return;
   aviso("");
-  if (novoN === n) return update(ref(db, "pedidos/" + id), { nome: novoNome });
-  if (reservado(novoN)) return aviso(`O número ${novoN} já está reservado.`);
-  const novoId = id.split("_")[0] + "_" + novoN;
-  if (pedidos[novoId]) return aviso(`Essa pessoa já tem o número ${novoN}.`);
-  await update(ref(db), {
-    [`pedidos/${id}`]: null,
-    [`pedidos/${novoId}`]: { ...pedidos[id], n: novoN, nome: novoNome },
-    ...(pago && {
-      [`numeros/n${n}`]: null,
-      [`numeros/n${novoN}`]: { status: "pago", ts: numeros["n" + n].ts, pedido: novoId }
-    })
-  });
+  await update(ref(db, "pedidos/" + id), mudou);
 }
 
 function desenharPainel() {
@@ -367,19 +359,19 @@ function desenharPainel() {
     const ocupado = !pago && reservado(n);
     const div = el("div", "item");
     if (editando) {
-      const campoN = el("input", "ed edN"), campoNome = el("input", "ed edNome");
-      campoN.value = n; campoN.inputMode = "numeric"; campoN.maxLength = 2; campoN.setAttribute("aria-label", "Número");
+      const campoNome = el("input", "ed edNome"), campoTel = el("input", "ed edTel");
       campoNome.value = nome; campoNome.maxLength = 60; campoNome.setAttribute("aria-label", "Nome");
-      const salvar = () => salvarEdicao({ id, n, nome, pago }, campoN.value, campoNome.value)
+      campoTel.value = telefone; campoTel.type = "tel"; campoTel.maxLength = 16; campoTel.setAttribute("aria-label", "Telefone");
+      const salvar = () => salvarEdicao({ id, nome, telefone }, campoNome.value, campoTel.value)
         .catch(() => aviso("Não foi possível salvar."));
-      for (const c of [campoN, campoNome]) {
+      for (const c of [campoNome, campoTel]) {
         c.onchange = salvar;
         c.onkeydown = (e) => { if (e.key === "Enter") c.blur(); };
         c.onfocus = () => c.select();
         c.onblur = () => setTimeout(() => listaAdiada && desenharPainel(), 0);
       }
       const linha = el("div", "edLinha");
-      linha.append(campoN, campoNome, el("span", "edFone", telefone));
+      linha.append(el("b", "edN", n), campoNome, campoTel);
       div.append(linha, el("span", "selo " + (pago ? "pago" : "pendente"), pago ? "Reservado" : ocupado ? "Número já ocupado" : "Aguardando Pix"));
       return div;
     }
