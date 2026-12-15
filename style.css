@@ -87,7 +87,8 @@ header .regra{font-size:.75rem;color:var(--cor);border:1px solid #e8b24a55;borde
 #roleta{display:block;width:100%;border-radius:50%;box-shadow:0 0 0 6px var(--cor),0 8px 30px #000a}
 .seta{position:absolute;z-index:1;top:-10px;left:50%;margin-left:-14px;border:14px solid transparent;border-top:30px solid #fff}
 #ganhador{overflow:hidden}
-#ganhoNumero{width:110px;height:110px;margin:auto;border-radius:50%;background:linear-gradient(135deg,#fff0bd,#d28a1e);color:#2a1704;font-size:3rem;font-weight:800;line-height:110px;animation:surge .7s ease-out}
+#ganhoNumero{width:190px;height:190px;margin:12px auto 18px;border-radius:50%;background:radial-gradient(circle at 35% 28%,#fff6d2,#f0bf55 55%,#b97612);color:#2a1704;font-family:Georgia,"Times New Roman",serif;font-size:6.2rem;font-weight:700;line-height:190px;text-align:center;box-shadow:0 0 0 6px #e8b24a33,0 0 0 12px #e8b24a1a,0 14px 40px #000a;animation:surge .7s ease-out}
+#ganhoTitulo{display:block;text-align:center;letter-spacing:.2em;text-transform:uppercase;opacity:.7}
 #confetes i{position:absolute;top:-12px;width:8px;height:14px;animation:cai 2.5s linear 2 forwards;opacity:0}
 @keyframes cai{0%{opacity:1;transform:translateY(0) rotate(0)}100%{opacity:1;transform:translateY(500px) rotate(540deg)}}
 @keyframes surge{0%{transform:scale(0)}70%{transform:scale(1.2)}100%{transform:scale(1)}}
@@ -169,10 +170,10 @@ body.claro .bola.marcado{box-shadow:0 0 0 3px var(--cor),0 0 12px #e59a22}
 #modal .pix{padding:8px;font-size:1.25rem}
 @media (max-height:520px){#modal .foto{display:none}}
 
-/* edição direta na lista de participantes */
-.edLinha{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.ed{font:inherit;padding:8px 10px;border-radius:8px;border:1px solid #e8b24a99;background:transparent;color:inherit;min-width:0}
-.ed:focus{outline:2px solid #e8b24a;background:#e8b24a22}
-.edN{width:2.4em;text-align:center;color:#e8b24a}
-.edNome{flex:1 1 10em}
-.edTel{flex:0 1 11em}
+/* lista de participantes: WhatsApp na frente; a edição mantém o mesmo layout */
+.item{display:flex;gap:12px;align-items:flex-start}
+.item .info{flex:1;min-width:0}
+.zapLink{flex:none;display:flex;align-items:center;justify-content:center;width:42px;height:42px;border-radius:50%;background:#25d366;box-shadow:0 2px 6px #0006}
+.zapLink:hover{filter:brightness(1.1)}
+.ed{font:inherit;color:inherit;background:transparent;border:0;border-radius:3px;padding:0;margin:0;line-height:inherit;min-width:2ch;max-width:100%;box-shadow:0 1px 0 #e8b24a99;field-sizing:content}
+.ed:focus{outline:0;background:#e8b24a26;box-shadow:0 1px 0 #e8b24a}

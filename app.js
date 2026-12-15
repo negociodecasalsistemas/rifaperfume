@@ -318,6 +318,9 @@ function dados() {
   return { linhas, resumo };
 }
 
+// logotipo do WhatsApp
+const ZAP = '<svg viewBox="0 0 24 24" width="24" height="24" fill="#fff" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg>';
+
 // ---------- Edição direta na lista ----------
 let editando = false, listaAdiada = false;
 $("#editar").onclick = () => {
@@ -357,36 +360,45 @@ function desenharPainel() {
   }));
   $("#lista").replaceChildren(...linhas.map(({ id, n, nome, telefone, pago }) => {
     const ocupado = !pago && reservado(n);
-    const div = el("div", "item");
+    const div = el("div", "item"), info = el("div", "info");
+    // atalho do WhatsApp na frente de cada participante
+    const zap = el("a", "zapLink");
+    zap.href = "https://wa.me/55" + telefone.replace(/\D/g, "");
+    zap.target = "_blank"; zap.rel = "noopener"; zap.title = "Conversar no WhatsApp";
+    zap.setAttribute("aria-label", "Conversar no WhatsApp com " + nome);
+    zap.innerHTML = ZAP;
+    // mesma linha com ou sem edição: no modo editar, nome e telefone viram campos no próprio lugar
+    const linha = el("div", "linha");
     if (editando) {
-      const campoNome = el("input", "ed edNome"), campoTel = el("input", "ed edTel");
-      campoNome.value = nome; campoNome.maxLength = 60; campoNome.setAttribute("aria-label", "Nome");
-      campoTel.value = telefone; campoTel.type = "tel"; campoTel.maxLength = 16; campoTel.setAttribute("aria-label", "Telefone");
-      const salvar = () => salvarEdicao({ id, nome, telefone }, campoNome.value, campoTel.value)
-        .catch(() => aviso("Não foi possível salvar."));
-      for (const c of [campoNome, campoTel]) {
-        c.onchange = salvar;
+      const campo = (valor, tipo, rotulo, max) => {
+        const c = el("input", "ed");
+        c.value = valor; c.type = tipo; c.maxLength = max; c.size = Math.max(valor.length, 2);
+        c.setAttribute("aria-label", rotulo);
+        c.oninput = () => (c.size = Math.max(c.value.length, 2));
         c.onkeydown = (e) => { if (e.key === "Enter") c.blur(); };
         c.onfocus = () => c.select();
         c.onblur = () => setTimeout(() => listaAdiada && desenharPainel(), 0);
-      }
-      const linha = el("div", "edLinha");
-      linha.append(el("b", "edN", n), campoNome, campoTel);
-      div.append(linha, el("span", "selo " + (pago ? "pago" : "pendente"), pago ? "Reservado" : ocupado ? "Número já ocupado" : "Aguardando Pix"));
-      return div;
-    }
-    div.append(el("div", "", `${n} · ${nome} · ${telefone}`),
+        return c;
+      };
+      const campoNome = campo(nome, "text", "Nome", 60), campoTel = campo(telefone, "tel", "Telefone", 16);
+      const salvar = () => salvarEdicao({ id, nome, telefone }, campoNome.value, campoTel.value)
+        .catch(() => aviso("Não foi possível salvar."));
+      campoNome.onchange = campoTel.onchange = salvar;
+      linha.append(`${n} · `, campoNome, " · ", campoTel);
+    } else linha.textContent = `${n} · ${nome} · ${telefone}`;
+    info.append(linha,
       el("span", "selo " + (pago ? "pago" : "pendente"), pago ? "Reservado" : ocupado ? "Número já ocupado" : "Aguardando Pix"));
     const botao = (t, fn) => {
       const b = el("button", "", t);
       b.onclick = () => fn().catch(() => aviso("Não foi possível salvar."));
-      div.append(b);
+      info.append(b);
     };
     if (!pago && !ocupado) botao("Confirmar pagamento", () => marcar(id, { n, nome }));
     botao(pago ? "Liberar número" : "Excluir pedido", async () => {
       if (confirm(pago ? `Liberar o número ${n}?` : `Excluir o pedido de ${nome}?`))
         await update(ref(db), { [`pedidos/${id}`]: null, ...(pago && { [`numeros/n${n}`]: null }) });
     });
+    div.append(zap, info);
     return div;
   }));
 }
@@ -449,14 +461,6 @@ sorteio = criarSorteio({
   reservados: () => Object.keys(numeros).filter((k) => numeros[k].status === "pago").map((k) => k.slice(1)).sort(),
   liberado: (qtd) => qtd === 100 || (qtd > 0 && new Date().toLocaleDateString("sv") >= RIFA.dataSorteio),
   dia: RIFA.sorteio,
-  pessoa: (n) => dados().linhas.find((l) => l.n === n && l.pago),
-  compartilhar: (numero, nome, telefone) => {
-    $("#ganhador").close();
-    mostrarPrevia(() => imagemVitoria({
-      titulo: RIFA.titulo, numero, nome,
-      foto: $("#foto").naturalWidth ? $("#foto") : null
-    }), "vencedor.png", `Parabéns, ${nome}! Número ${numero} sorteado. Obrigado por participar!`, telefone);
-  }
 });
 function trocarAba(aba) {
   for (const [nome, id] of [["Lista", "#telaLista"], ["Marcar", "#telaMarcar"], ["Sorteio", "#telaSorteio"]]) {

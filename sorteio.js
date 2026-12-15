@@ -37,7 +37,7 @@ function confetes() {
 }
 
 // entram na roleta só os números reservados (confirmados)
-export function criarSorteio({ reservados, liberado, dia, pessoa, compartilhar }) {
+export function criarSorteio({ reservados, liberado, dia }) {
   let girando = false, giro = null, vencedor = null;
   const todos = Array.from({ length: 100 }, (_, i) => String(i).padStart(2, "0"));
 
@@ -71,13 +71,10 @@ export function criarSorteio({ reservados, liberado, dia, pessoa, compartilhar }
     $("#testar").disabled = false;
     $("#sortear").disabled = !liberado(reservados().length);
 
-    const p = pessoa(n);
     if (!teste) vencedor = n;
-    $("#ganhoTitulo").textContent = teste ? "TESTE (não vale)" : "🎉 Parabéns! 🎉";
+    $("#ganhoTitulo").textContent = teste ? "teste · não vale" : "";
+    $("#ganhoTitulo").hidden = !teste;
     $("#ganhoNumero").textContent = n;
-    $("#ganhoNome").textContent = p?.nome || "Número sem comprador";
-    $("#compartilharVitoria").hidden = teste || !p;
-    $("#compartilharVitoria").onclick = () => compartilhar(n, p.nome, p.telefone);
     teste ? $("#confetes").replaceChildren() : confetes();
     $("#ganhador").showModal();
   }
