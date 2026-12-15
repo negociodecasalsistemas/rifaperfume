@@ -34,32 +34,30 @@ function caixa(g, x, y, w, h, cor, r = 24) {
 const png = (c) => new Promise((ok, erro) => c.toBlob((b) => (b ? ok(b) : erro(new Error("imagem"))), "image/png"));
 const agora = () => new Date().toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" });
 
-export function imagemRelatorio({ titulo, linhas, resumo }) {
+// relatório: apenas a lista, em fundo claro (os totais ficam só no painel)
+export function imagemRelatorio({ titulo, linhas }) {
   const [c, g] = tela();
-  caixa(g, 0, -30, L, 150, COR.roxo, 30);
-  texto(g, titulo, L / 2, 45, 44, COR.escuro, "center", 800, 1000);
-  texto(g, "Relatório · " + agora(), L / 2, 92, 22, COR.escuro, "center");
-  resumo.forEach(([rotulo, valor], i) => {
-    const x = 30 + (i % 3) * 344, y = 136 + Math.floor(i / 3) * 78;
-    caixa(g, x, y, 332, 68, COR.card, 14);
-    texto(g, rotulo, x + 166, y + 19, 18, COR.cinza, "center");
-    texto(g, valor, x + 166, y + 47, 28, COR.txt, "center", 800, 310);
-  });
-  if (!linhas.length) texto(g, "Nenhum número escolhido ainda.", L / 2, 600, 30, COR.cinza, "center");
+  const R = { fundo: "#f3ede2", linha: "#fffaf0", linha2: "#ece3d2", txt: "#2a1d12", ouro: "#8a5708", cinza: "#66584a", pago: "#2f9467", res: "#a89b88" };
+  g.fillStyle = R.fundo; g.fillRect(0, 0, L, L);
+  texto(g, titulo, L / 2, 40, 36, R.txt, "center", 800, 1000);
+  texto(g, "Relatório · " + agora(), L / 2, 74, 18, R.cinza, "center");
+  const topo = 100, base = 1040;
+  if (!linhas.length) texto(g, "Nenhum número escolhido ainda.", L / 2, 560, 30, R.cinza, "center");
   // a lista se ajusta ao quadrado: 1 coluna se for curta, 2 se for longa
-  const colunas = linhas.length > 18 ? 2 : 1, porColuna = Math.ceil(linhas.length / colunas);
-  const passo = Math.min(44, 750 / porColuna), w = colunas === 1 ? 1020 : 504;
-  const letra = Math.min(22, passo * 0.8);
+  const colunas = linhas.length > 18 ? 2 : 1, porColuna = Math.ceil(linhas.length / colunas) || 1;
+  const passo = Math.min(44, (base - topo) / porColuna), w = colunas === 1 ? 1020 : 504;
+  const letra = Math.min(22, passo * 0.72);
   linhas.forEach((l, i) => {
-    const x = 30 + Math.floor(i / porColuna) * 516, y = 305 + (i % porColuna) * passo, m = y + passo / 2;
-    caixa(g, x, y + 1, w, passo - 2, COR.card, Math.min(8, passo / 3));
-    texto(g, l.n, x + 12, m, letra, COR.roxo, "left", 800);
-    texto(g, l.nome, x + 52, m, letra, COR.txt, "left", 400, w * 0.46);
-    texto(g, l.telefone, x + w - 52, m, letra, COR.txt, "right");
-    g.beginPath(); g.arc(x + w - 22, m, letra * 0.35, 0, Math.PI * 2);
-    g.fillStyle = l.pago ? COR.pago : COR.res; g.fill();
+    const x = 30 + Math.floor(i / porColuna) * 516, y = topo + (i % porColuna) * passo, m = y + passo / 2;
+    caixa(g, x, y + 1, w, passo - 2, i % 2 ? R.linha2 : R.linha, Math.min(8, passo / 3));
+    texto(g, l.n, x + 12, m, letra, R.ouro, "left", 800);
+    texto(g, l.nome, x + 12 + letra * 2.3, m, letra, R.txt, "left", 400, w * 0.46);
+    texto(g, l.telefone, x + w - 12 - letra * 1.2, m, letra, R.txt, "right");
+    g.beginPath(); g.arc(x + w - 12 - letra * 0.4, m, letra * 0.35, 0, Math.PI * 2);
+    g.fillStyle = l.pago ? R.pago : R.res; g.fill();
   });
-  texto(g, "● verde: reservado    ● cinza: aguardando", L / 2, 1066, 18, COR.cinza, "center");
+  g.textAlign = "center";
+  texto(g, "● verde: reservado    ● cinza: aguardando", L / 2, 1063, 16, R.cinza, "center");
   return png(c);
 }
 
