@@ -36,13 +36,14 @@ const agora = () => new Date().toLocaleString("pt-BR", { dateStyle: "short", tim
 
 // relatório: apenas a lista, em fundo claro (os totais ficam só no painel)
 export function imagemRelatorio({ titulo, linhas }) {
+  linhas = linhas.filter((l) => l.pago); // só os confirmados
   const [c, g] = tela();
-  const R = { fundo: "#f3ede2", linha: "#fffaf0", linha2: "#ece3d2", txt: "#2a1d12", ouro: "#8a5708", cinza: "#66584a", pago: "#2f9467", res: "#a89b88" };
+  const R = { fundo: "#f3ede2", linha: "#fffaf0", linha2: "#ece3d2", txt: "#2a1d12", ouro: "#8a5708", cinza: "#66584a" };
   g.fillStyle = R.fundo; g.fillRect(0, 0, L, L);
   texto(g, titulo, L / 2, 40, 36, R.txt, "center", 800, 1000);
   texto(g, "Relatório · " + agora(), L / 2, 74, 18, R.cinza, "center");
-  const topo = 100, base = 1040;
-  if (!linhas.length) texto(g, "Nenhum número escolhido ainda.", L / 2, 560, 30, R.cinza, "center");
+  const topo = 100, base = 1056;
+  if (!linhas.length) texto(g, "Nenhum número confirmado ainda.", L / 2, 560, 30, R.cinza, "center");
   // a lista se ajusta ao quadrado: 1 coluna se for curta, 2 se for longa
   const colunas = linhas.length > 18 ? 2 : 1, porColuna = Math.ceil(linhas.length / colunas) || 1;
   const passo = Math.min(44, (base - topo) / porColuna), w = colunas === 1 ? 1020 : 504;
@@ -52,12 +53,8 @@ export function imagemRelatorio({ titulo, linhas }) {
     caixa(g, x, y + 1, w, passo - 2, i % 2 ? R.linha2 : R.linha, Math.min(8, passo / 3));
     texto(g, l.n, x + 12, m, letra, R.ouro, "left", 800);
     texto(g, l.nome, x + 12 + letra * 2.3, m, letra, R.txt, "left", 400, w * 0.46);
-    texto(g, l.telefone, x + w - 12 - letra * 1.2, m, letra, R.txt, "right");
-    g.beginPath(); g.arc(x + w - 12 - letra * 0.4, m, letra * 0.35, 0, Math.PI * 2);
-    g.fillStyle = l.pago ? R.pago : R.res; g.fill();
+    texto(g, l.telefone, x + w - 14, m, letra, R.txt, "right");
   });
-  g.textAlign = "center";
-  texto(g, "● verde: reservado    ● cinza: aguardando", L / 2, 1063, 16, R.cinza, "center");
   return png(c);
 }
 
