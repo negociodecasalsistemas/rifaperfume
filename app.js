@@ -53,6 +53,8 @@ const fone = (t) => t.replace(/^(\d{2})(\d{4,5})(\d{4})$/, "($1) $2-$3");
 
 // só fica marcado depois que o organizador confirma
 const reservado = (n) => numeros["n" + n]?.status === "pago";
+// número tomado: a bolinha pinta assim que a pessoa escolhe, mesmo sem pagar; só o organizador libera
+const tomado = (n) => !!numeros["n" + n]?.status;
 
 // ---------- Grade ----------
 const bolas = Array.from({ length: 100 }, (_, i) => {
@@ -69,10 +71,10 @@ let carregou = false;
 onValue(ref(db, "numeros"), (snap) => {
   numeros = snap.val() || {};
   bolas.forEach((b, i) => {
-    const r = reservado(pad(i));
+    const r = tomado(pad(i));
     b.className = "bola " + (r ? "reservado" : "");
     b.disabled = r;
-    b.title = r ? "reservado" : "livre";
+    b.title = r ? (reservado(pad(i)) ? "reservado" : "aguardando pagamento") : "livre";
     if (r) selecionados.delete(pad(i));
   });
   atualizarSelecao();
@@ -129,9 +131,10 @@ $("#form").onsubmit = async (e) => {
   const nums = escolhidos, ts = Date.now(), token = novoToken();
   $("#reservar").disabled = true;
   try {
-    // um registro por número; o pedido não marca nada até o organizador confirmar
-    await update(ref(db), Object.fromEntries(nums.map((n) =>
-      [`pedidos/${token}_${n}`, { n, nome, telefone, token, ts }])));
+    // um registro por número; o número já fica tomado (aguardando) até o organizador confirmar ou liberar
+    await update(ref(db), Object.fromEntries(nums.flatMap((n) => [
+      [`pedidos/${token}_${n}`, { n, nome, telefone, token, ts }],
+      [`numeros/n${n}`, { status: "aguardando", ts, pedido: `${token}_${n}` }]])));
     const link = `${location.origin}/organizador?confirmar=${nums.join("-")}&c=${token}`;
     const linha = "━━━━━━━━━━━━━━";
     const msg = [
@@ -161,7 +164,7 @@ $("#form").onsubmit = async (e) => {
     atualizarSelecao();
   } catch (err) {
     console.error(err);
-    const ocupados = nums.filter(reservado);
+    const ocupados = nums.filter(tomado);
     $("#erro").textContent = ocupados.length
       ? `Acabou de ser reservado: ${ocupados.join(", ")}. Feche e escolha outro.`
       : "Não foi possível enviar. Tente novamente.";
@@ -312,7 +315,7 @@ function dados() {
   const marcados = linhas.filter((l) => l.pago).length;
   const aguardando = linhas.filter((l) => !reservado(l.n)).length;
   const resumo = [
-    ["Reservados", marcados], ["Aguardando", aguardando], ["Livres", 100 - marcados],
+    ["Reservados", marcados], ["Aguardando", aguardando], ["Livres", 100 - Array.from({ length: 100 }, (_, i) => pad(i)).filter(tomado).length],
     ["Recebido", reais(marcados)], ["A confirmar", reais(aguardando)], ["Meta total", reais(100)]
   ];
   return { linhas, resumo };
@@ -376,16 +379,16 @@ function desenharPainel() {
       linha.append(`${n} · `, c, ` · ${telefone}`);
     } else linha.textContent = `${n} · ${nome} · ${telefone}`;
     info.append(linha,
-      el("span", "selo " + (pago ? "pago" : "pendente"), pago ? "Reservado" : ocupado ? "Número já ocupado" : "Aguardando Pix"));
+      el("span", "selo " + (pago ? "pago" : "pendente"), pago ? "Reservado" : ocupado ? "Número já ocupado" : "Não pagou"));
     const botao = (t, fn) => {
       const b = el("button", "", t);
       b.onclick = () => fn().catch(() => aviso("Não foi possível salvar."));
       info.append(b);
     };
     if (!pago && !ocupado) botao("Confirmar pagamento", () => marcar(id, { n, nome }));
-    botao(pago ? "Liberar número" : "Excluir pedido", async () => {
-      if (confirm(pago ? `Liberar o número ${n}?` : `Excluir o pedido de ${nome}?`))
-        await update(ref(db), { [`pedidos/${id}`]: null, ...(pago && { [`numeros/n${n}`]: null }) });
+    botao("Liberar número", async () => {
+      if (confirm(`Liberar o número ${n} de ${nome}?`))
+        await update(ref(db), { [`pedidos/${id}`]: null, ...(numeros["n" + n]?.pedido === id && { [`numeros/n${n}`]: null }) });
     });
     div.append(info, zap);
     return div;
@@ -416,7 +419,7 @@ async function mostrarPrevia(gerar, nome, texto = "", ganhador = null) {
 }
 const rifaAtual = () => mostrarPrevia(() => imagemRifa({
   titulo: RIFA.titulo, preco: RIFA.preco, sorteio: RIFA.sorteio,
-  status: (n) => (reservado(n) ? "pago" : ""),
+  status: (n) => (tomado(n) ? "pago" : ""),
   foto: $("#foto").naturalWidth ? $("#foto") : null,
   link: linkRifa
 }), "rifa.png", `${RIFA.titulo} - escolha o seu número: ${linkRifa}`);
@@ -472,8 +475,8 @@ function desenharMarcar() {
   if (!mini) return;
   mini.forEach((b, i) => {
     const n = pad(i);
-    if (reservado(n)) manuais.delete(n);
-    b.disabled = reservado(n);
+    if (tomado(n)) manuais.delete(n);
+    b.disabled = tomado(n);
     b.className = manuais.has(n) ? "marcado" : "";
   });
   const q = manuais.size;
