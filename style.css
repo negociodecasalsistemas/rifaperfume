@@ -168,3 +168,11 @@ body.claro .bola.marcado{box-shadow:0 0 0 3px var(--cor),0 0 12px #e59a22}
 #modal .link{padding:4px 10px}
 #modal .pix{padding:8px;font-size:1.25rem}
 @media (max-height:520px){#modal .foto{display:none}}
+
+/* edição direta na lista de participantes */
+.edLinha{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.ed{font:inherit;padding:8px 10px;border-radius:8px;border:1px solid #e8b24a99;background:transparent;color:inherit;min-width:0}
+.ed:focus{outline:2px solid #e8b24a;background:#e8b24a22}
+.edN{width:3.2em;text-align:center;font-weight:800}
+.edNome{flex:1 1 10em}
+.edFone{opacity:.75;font-size:.9rem}
